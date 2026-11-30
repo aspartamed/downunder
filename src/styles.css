@@ -382,6 +382,14 @@ body {
   z-index: 1;
 }
 
+.leaflet-tile-pane {
+  filter: saturate(0.86) contrast(0.98);
+}
+
+[data-theme='dark'] .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) saturate(0.85);
+}
+
 .map-floating-controls {
   position: absolute;
   top: 14px;

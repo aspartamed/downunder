@@ -7,10 +7,9 @@ export interface MapSelectionHandler {
   (selection: { kind: SequenceNode['kind']; id: string }): void;
 }
 
-const LIGHT_TILES = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-const DARK_TILES = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 /**
  * Generates a smooth curved arc between two [lat, lng] coordinates,
@@ -55,7 +54,6 @@ function buildCurvedArc(
 
 export class MapView {
   private map: L.Map;
-  private tileLayer: L.TileLayer;
   private flightLayer = L.layerGroup();
   private transitLayer = L.layerGroup();
   private locationLayer = L.layerGroup();
@@ -69,7 +67,7 @@ export class MapView {
   constructor(
     container: HTMLElement,
     data: LoadedTripData,
-    theme: 'light' | 'dark',
+    _theme: 'light' | 'dark',
     onSelect: MapSelectionHandler
   ) {
     this.data = data;
@@ -84,9 +82,8 @@ export class MapView {
 
     L.control.zoom({ position: 'bottomleft' }).addTo(this.map);
 
-    this.tileLayer = L.tileLayer(theme === 'dark' ? DARK_TILES : LIGHT_TILES, {
+    L.tileLayer(OSM_TILES, {
       attribution: TILE_ATTRIBUTION,
-      subdomains: 'abcd',
       maxZoom: 19
     }).addTo(this.map);
 
@@ -99,8 +96,8 @@ export class MapView {
     this.fitTripBounds();
   }
 
-  public setTheme(theme: 'light' | 'dark'): void {
-    this.tileLayer.setUrl(theme === 'dark' ? DARK_TILES : LIGHT_TILES);
+  public setTheme(_theme: 'light' | 'dark'): void {
+    // Dark mode map styling is handled cleanly via CSS filter on .leaflet-tile-pane
   }
 
   public invalidateSize(): void {
