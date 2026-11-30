@@ -1,0 +1,11 @@
+{
+  "title": "New Zealand & Australia 2027",
+  "subtitle": "24-day family expedition across Auckland, Rotorua, Christchurch, Queenstown, Sydney, Cairns, Uluru & Melbourne",
+  "isSampleData": false,
+  "startDate": "2027-06-09",
+  "endDate": "2027-07-02",
+  "laundryTargetDays": 7,
+  "homeTimezone": "America/New_York",
+  "travelersCount": 5,
+  "notes": "Sensitive booking references, PNRs, and personal details are intentionally omitted. US passport holders need NZeTA (https://nzeta.immigration.govt.nz/), New Zealand Traveller Declaration within 24h of travel (https://www.travellerdeclaration.govt.nz/), and Australian ETA (https://immi.homeaffairs.gov.au/)."
+}

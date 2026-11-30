@@ -1,0 +1,255 @@
+[
+  {
+    "id": "los-angeles",
+    "order": 1,
+    "name": "Los Angeles",
+    "region": "California",
+    "country": "USA",
+    "coords": [33.9416, -118.4085],
+    "arrivalDate": "2027-06-09",
+    "departureDate": "2027-06-10",
+    "timezone": "America/Los_Angeles",
+    "summary": "Outbound stopover in Los Angeles after flying from Orlando (MCO), resting before the overnight Air New Zealand flight across the Pacific.",
+    "laundry": {
+      "status": "none",
+      "details": "Start of trip — freshly packed."
+    },
+    "prevLegId": "flight:dl-0484",
+    "nextLegId": "flight:nz-5",
+    "officialTourismUrl": "https://www.discoverlosangeles.com/"
+  },
+  {
+    "id": "auckland",
+    "order": 2,
+    "name": "Auckland",
+    "region": "North Island",
+    "country": "New Zealand",
+    "coords": [-36.8485, 174.7633],
+    "arrivalDate": "2027-06-12",
+    "departureDate": "2027-06-14",
+    "timezone": "Pacific/Auckland",
+    "summary": "New Zealand's 'City of Sails' on Waitematā Harbour. Base for city landmarks, Waitakere Ranges rainforest, and wild black-sand Piha Beach.",
+    "hotel": {
+      "name": "Adina CityLife Auckland",
+      "address": "171 Queen Street, Auckland 1010, New Zealand",
+      "url": "https://adinahotels.com/en/apartments/citylife-auckland/",
+      "checkIn": "3:00 PM",
+      "checkOut": "11:00 AM",
+      "roomType": "Premier 3 Bedroom Apartment (Room Only)",
+      "breakfastIncluded": false,
+      "notes": "Central Queen Street location with easy access to shopping, restaurants, and Viaduct Harbour. Private Hallmark Limousines airport arrival transfer included."
+    },
+    "laundry": {
+      "status": "in_room",
+      "details": "In-room washing machine and dryer inside the Premier 3 Bedroom Apartment."
+    },
+    "prevLegId": "flight:nz-5",
+    "nextLegId": "transit:bus-akl-rot",
+    "officialTourismUrl": "https://www.aucklandnz.com/"
+  },
+  {
+    "id": "rotorua",
+    "order": 3,
+    "name": "Rotorua",
+    "region": "Bay of Plenty",
+    "country": "New Zealand",
+    "coords": [-38.1368, 176.2497],
+    "arrivalDate": "2027-06-14",
+    "departureDate": "2027-06-16",
+    "timezone": "Pacific/Auckland",
+    "summary": "Geothermal heartland of the North Island featuring Wai-O-Tapu hot springs, Waimangu Volcanic Valley, and Winter Matariki cultural feast at Te Pā Tū.",
+    "hotel": {
+      "name": "Regent of Rotorua",
+      "address": "1191 Pukaki Street, Rotorua 3010, New Zealand",
+      "url": "https://regentrotorua.co.nz/",
+      "checkIn": "2:00 PM",
+      "checkOut": "10:00 AM",
+      "roomType": "Three Bedroom Executive Loft (Room Only)",
+      "breakfastIncluded": false,
+      "notes": "Stylish boutique hotel in Rotorua city centre with heated pool, restorative mineral pool, and restaurant/bar near Eat Street."
+    },
+    "laundry": {
+      "status": "on_site",
+      "details": "No self-service machines on site; hotel offers fluff-and-fold bag service (NZD $25 small / $30 medium / $35 large bag) returned washed and folded.",
+      "url": "https://regentrotorua.co.nz/guest-compendium/"
+    },
+    "prevLegId": "transit:bus-akl-rot",
+    "nextLegId": "flight:nz-5785",
+    "officialTourismUrl": "https://www.rotoruanz.com/"
+  },
+  {
+    "id": "christchurch",
+    "order": 4,
+    "name": "Christchurch",
+    "region": "Canterbury",
+    "country": "New Zealand",
+    "coords": [-43.5321, 172.6362],
+    "arrivalDate": "2027-06-16",
+    "departureDate": "2027-06-17",
+    "timezone": "Pacific/Auckland",
+    "summary": "South Island gateway on Cathedral Square, minutes from the Avon River, Botanic Gardens, and Cashel Mall before the scenic alpine coach south.",
+    "hotel": {
+      "name": "Distinction Christchurch Hotel",
+      "address": "14 Cathedral Square, Christchurch Central 8011, New Zealand",
+      "url": "https://www.distinctionhotelschristchurch.co.nz/",
+      "checkIn": "2:00 PM",
+      "checkOut": "10:00 AM",
+      "roomType": "2x Classic Rooms (2 Queen Beds each, Room Only)",
+      "breakfastIncluded": false,
+      "notes": "Located directly on Cathedral Square with free unlimited WiFi. Private Hallmark Limousines transfer from CHC airport."
+    },
+    "laundry": {
+      "status": "on_site",
+      "details": "Hotel guest laundry and dry-cleaning service available on property (1-night stay with 6:00 AM coach departure next morning)."
+    },
+    "prevLegId": "flight:nz-5785",
+    "nextLegId": "transit:bus-chc-zqn",
+    "officialTourismUrl": "https://www.christchurchnz.com/"
+  },
+  {
+    "id": "queenstown",
+    "order": 5,
+    "name": "Queenstown",
+    "region": "Otago",
+    "country": "New Zealand",
+    "coords": [-45.0312, 168.6626],
+    "arrivalDate": "2027-06-17",
+    "departureDate": "2027-06-20",
+    "timezone": "Pacific/Auckland",
+    "summary": "Alpine resort town on Lake Wakatipu framed by The Remarkables. Features Skyline Gondola & Luge and a full-day Milford Sound Coach/Cruise/Fly excursion.",
+    "hotel": {
+      "name": "Rendezvous Heritage Queenstown",
+      "address": "91 Fernhill Road, Queenstown 9300, New Zealand",
+      "url": "https://www.tfehotels.com/en/hotels/rendezvous-hotels/heritage-queenstown/",
+      "checkIn": "3:00 PM",
+      "checkOut": "11:00 AM",
+      "roomType": "Interconnecting Two Bedroom Apartment (Room Only)",
+      "breakfastIncluded": false,
+      "notes": "Schist and cedar alpine lodge overlooking Lake Wakatipu and The Remarkables, short distance from town centre."
+    },
+    "laundry": {
+      "status": "in_room",
+      "details": "In-room washing machine and dryer in the Two Bedroom Apartment — ideal first major mid-trip laundry stop!"
+    },
+    "prevLegId": "transit:bus-chc-zqn",
+    "nextLegId": "flight:qf-122",
+    "officialTourismUrl": "https://www.queenstownnz.co.nz/"
+  },
+  {
+    "id": "sydney",
+    "order": 6,
+    "name": "Sydney",
+    "region": "New South Wales",
+    "country": "Australia",
+    "coords": [-33.8688, 151.2093],
+    "arrivalDate": "2027-06-20",
+    "departureDate": "2027-06-24",
+    "timezone": "Australia/Sydney",
+    "summary": "Australia's iconic harbour city: Big Bus Sydney & Bondi sightseeing, Sydney Harbour BridgeClimb Summit, and a 2-course Harbour View Lunch Cruise.",
+    "hotel": {
+      "name": "Vibe Hotel Sydney",
+      "address": "111 Goulburn Street, Sydney NSW 2000, Australia",
+      "url": "https://vibehotels.com/book-accommodation/sydney/hotel-sydney/",
+      "checkIn": "3:00 PM",
+      "checkOut": "11:00 AM",
+      "roomType": "2x Guest Rooms (Triple & Double, Room Only)",
+      "breakfastIncluded": false,
+      "notes": "Sydney CBD near Hyde Park, Chinatown, Surry Hills, and Darlinghurst. Features rooftop pool, sauna, and gym."
+    },
+    "laundry": {
+      "status": "nearby",
+      "details": "Hotel dry-cleaning/valet service only; self-service coin laundromats nearby in Surry Hills and Haymarket (5–8 min walk)."
+    },
+    "prevLegId": "flight:qf-122",
+    "nextLegId": "flight:qf-922",
+    "officialTourismUrl": "https://www.sydney.com/"
+  },
+  {
+    "id": "cairns",
+    "order": 7,
+    "name": "Cairns",
+    "region": "Queensland",
+    "country": "Australia",
+    "coords": [-16.9186, 145.7781],
+    "arrivalDate": "2027-06-24",
+    "departureDate": "2027-06-27",
+    "timezone": "Australia/Brisbane",
+    "summary": "Tropical North Queensland gateway to the Great Barrier Reef (Reef Magic pontoon at Moore Reef) and Hartley's Crocodile Adventures with Breakfast with the Koalas.",
+    "hotel": {
+      "name": "Pacific Hotel Cairns",
+      "address": "43–45 Esplanade, Cairns QLD 4870, Australia",
+      "url": "https://pacifichotelcairns.com.au/",
+      "checkIn": "2:00 PM",
+      "checkOut": "11:00 AM",
+      "roomType": "2x Superior King Balcony Rooms (Full Breakfast Included)",
+      "breakfastIncluded": true,
+      "notes": "Overlooking Trinity Harbour on the Esplanade, walking distance to Reef Fleet Terminal (1 Spence St) and Esplanade Lagoon."
+    },
+    "laundry": {
+      "status": "on_site",
+      "details": "Convenient in-house guest laundry on property — great second laundry stop right after the reef & before Uluru!"
+    },
+    "prevLegId": "flight:qf-922",
+    "nextLegId": "flight:qf-1963",
+    "officialTourismUrl": "https://www.tropicalnorthqueensland.org.au/"
+  },
+  {
+    "id": "uluru",
+    "order": 8,
+    "name": "Uluru (Ayers Rock)",
+    "region": "Northern Territory",
+    "country": "Australia",
+    "coords": [-25.2406, 130.9889],
+    "arrivalDate": "2027-06-27",
+    "departureDate": "2027-06-29",
+    "timezone": "Australia/Darwin",
+    "summary": "Red Centre Outback immersion: A Night at Field of Light, Desert Awakenings sunrise at Uluru, SEIT Kata Tjuta Domes (Walpa Gorge), and Wintjiri Wiru drone & dinner show.",
+    "hotel": {
+      "name": "Desert Gardens Hotel",
+      "address": "Yulara Drive, Ayers Rock Resort, Yulara NT 0872, Australia",
+      "url": "https://www.ayersrockresort.com.au/accommodation/desert-gardens-hotel",
+      "checkIn": "3:00 PM",
+      "checkOut": "10:00 AM",
+      "roomType": "Standard Triple Room + Standard Accessible Queen Room (Room Only)",
+      "breakfastIncluded": false,
+      "notes": "Status: Pending Late in booking doc. Centrally located in Ayers Rock Resort surrounded by native ghost gums. Note: Uluru-Kata Tjuta National Park pass required for guests 16+."
+    },
+    "laundry": {
+      "status": "on_site",
+      "details": "FREE self-service guest laundry facilities available daily 7:00 AM – 10:00 PM!",
+      "url": "https://www.ayersrockresort.com.au/desert-gardens-hotel/information"
+    },
+    "prevLegId": "flight:qf-1963",
+    "nextLegId": "flight:jq-665",
+    "officialTourismUrl": "https://parksaustralia.gov.au/uluru/"
+  },
+  {
+    "id": "melbourne",
+    "order": 9,
+    "name": "Melbourne",
+    "region": "Victoria",
+    "country": "Australia",
+    "coords": [-37.8136, 144.9631],
+    "arrivalDate": "2027-06-29",
+    "departureDate": "2027-07-02",
+    "timezone": "Australia/Melbourne",
+    "summary": "Australia's cultural and coffee capital on Southbank: Melbourne City laneways tour, Moonlit Sanctuary wildlife, Phillip Island Penguin Parade, and a free exploration day before flying home.",
+    "hotel": {
+      "name": "Crown Promenade Hotel",
+      "address": "8 Whiteman Street, Southbank, Melbourne VIC 3006, Australia",
+      "url": "https://www.crownmelbourne.com.au/hotels/crown-promenade",
+      "checkIn": "3:00 PM",
+      "checkOut": "11:00 AM",
+      "roomType": "Standard Twin Room (Triple) + Standard King Room (Double) (Room Only)",
+      "breakfastIncluded": false,
+      "notes": "Status: Pending On Request in booking doc. Located in Southbank along the Yarra River with indoor pool and fitness centre."
+    },
+    "laundry": {
+      "status": "nearby",
+      "details": "Hotel valet laundry/dry-cleaning available; self-service laundromats nearby in Southbank/CBD if needed before return flight."
+    },
+    "prevLegId": "flight:jq-665",
+    "nextLegId": "flight:dl-0012",
+    "officialTourismUrl": "https://www.visitmelbourne.com/"
+  }
+]

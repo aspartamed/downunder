@@ -1,0 +1,546 @@
+[
+  {
+    "date": "2027-06-09",
+    "dayNumber": 1,
+    "locationId": "los-angeles",
+    "title": "Fly Orlando (MCO) → Los Angeles (LAX)",
+    "summary": "Early morning transcontinental flight from Orlando to Los Angeles to kick off the trip with a relaxed overnight stop before the trans-Pacific crossing.",
+    "flightIds": ["dl-0484"],
+    "activities": [
+      {
+        "time": "7:00 AM",
+        "title": "Depart Orlando (MCO) on Delta DL 484",
+        "category": "transit",
+        "description": "Arrive LAX at 9:43 AM local time (5h 43m flight). Rest, adjust to Pacific Time, and enjoy Los Angeles."
+      }
+    ]
+  },
+  {
+    "date": "2027-06-10",
+    "dayNumber": 2,
+    "locationId": "los-angeles",
+    "title": "Los Angeles & Overnight Flight LAX → Auckland (NZ 5)",
+    "summary": "Daytime in Los Angeles followed by late-evening Air New Zealand departure across the Pacific Ocean.",
+    "flightIds": ["nz-5"],
+    "activities": [
+      {
+        "time": "Daytime",
+        "title": "Pre-Flight Prep & NZ Traveller Declaration",
+        "category": "transit",
+        "description": "Submit the free New Zealand Traveller Declaration online (available within 24 hours of starting travel to NZ) and verify NZeTA approvals.",
+        "officialUrl": "https://www.travellerdeclaration.govt.nz/"
+      },
+      {
+        "time": "10:10 PM",
+        "title": "Depart LAX on Air New Zealand NZ 5",
+        "category": "transit",
+        "description": "12h 50m overnight flight to Auckland. Crosses the International Date Line (June 11 is skipped in transit), landing June 12 at 6:00 AM NZST."
+      }
+    ]
+  },
+  {
+    "date": "2027-06-12",
+    "dayNumber": 3,
+    "locationId": "auckland",
+    "title": "Arrive Auckland & Check-in at Adina CityLife",
+    "summary": "Touch down in New Zealand at 6:00 AM, private Hallmark Limousines transfer into central Queen Street, and settle in.",
+    "flightIds": ["nz-5"],
+    "activities": [
+      {
+        "time": "6:00 AM",
+        "title": "Land at Auckland International Airport (AKL)",
+        "category": "transit",
+        "description": "Clear Customs and New Zealand Biosecurity (declare all food, hiking boots, or outdoor gear). Proceed to arrivals hall — do not follow 'Exit' signs before meeting your driver."
+      },
+      {
+        "time": "8:00 AM",
+        "title": "Private Airport Transfer (Hallmark Limousines)",
+        "category": "transit",
+        "description": "Driver waits on the left-hand side of the arrivals hall (max 1.5h wait). Private transfer to Adina CityLife Auckland (171 Queen St).",
+        "included": true
+      },
+      {
+        "time": "Afternoon",
+        "title": "Explore Queen Street, Viaduct Harbour & Sky Tower",
+        "category": "free_time",
+        "description": "Gentle fresh-air stroll around central Auckland and Viaduct Harbour to beat jet lag. Standard check-in is 3:00 PM (luggage storage available earlier).",
+        "officialUrl": "https://www.aucklandnz.com/"
+      }
+    ]
+  },
+  {
+    "date": "2027-06-13",
+    "dayNumber": 4,
+    "locationId": "auckland",
+    "title": "(BB3) Best of Both Worlds: Auckland City & Piha Rainforest",
+    "summary": "Full-day Bush and Beach guided coach tour combining Auckland landmarks in the morning with Waitakere Ranges rainforest and Piha black-sand beach.",
+    "transitIds": ["bus-akl-piha"],
+    "activities": [
+      {
+        "time": "8:45 AM",
+        "title": "Bush and Beach: Best of Both Worlds Coach Tour",
+        "category": "tour",
+        "description": "Be outside Adina CityLife 10 min early. Morning city tour (Auckland Domain, Mt Victoria in Devonport, Westhaven Marina) + afternoon Waitakere Ranges Arataki Centre rainforest walk and Piha black-sand beach with NZ afternoon tea.",
+        "included": true,
+        "bookingNote": "Lunch not included (stop en route). Wear comfortable walking shoes & outdoor layers.",
+        "officialUrl": "https://www.bushandbeach.co.nz/"
+      }
+    ],
+    "meals": ["Afternoon tea included on tour"]
+  },
+  {
+    "date": "2027-06-14",
+    "dayNumber": 5,
+    "locationId": "rotorua",
+    "title": "(BB7AR) Auckland → Hobbiton Movie Set → Rotorua",
+    "summary": "Guided Bush and Beach coach transfer south through Waikato to Hobbiton Movie Set (with Green Dragon Inn & Party Marquee lunch) arriving at Regent of Rotorua.",
+    "transitIds": ["bus-akl-rot"],
+    "activities": [
+      {
+        "time": "6:45 AM",
+        "title": "Auckland to Rotorua via Hobbiton Coach Tour",
+        "category": "tour",
+        "description": "Be outside hotel 10 min early. Tour 44 Hobbit Holes, Bag End, a themed Hobbit Hole interior, complimentary drink at Green Dragon Inn, and buffet feast in the Party Marquee before drop-off at Regent of Rotorua at 2:15 PM.",
+        "included": true,
+        "officialUrl": "https://www.hobbitontours.com/"
+      },
+      {
+        "time": "Afternoon",
+        "title": "Relax at Regent of Rotorua & Eat Street",
+        "category": "free_time",
+        "description": "Enjoy the hotel's heated pool or restorative mineral pool, then stroll nearby Eat Street for dinner.",
+        "officialUrl": "https://regentrotorua.co.nz/"
+      }
+    ],
+    "meals": ["Hobbiton Party Marquee Buffet Lunch included"]
+  },
+  {
+    "date": "2027-06-15",
+    "dayNumber": 6,
+    "locationId": "rotorua",
+    "title": "Eco Thermal Park Tour & Winter Matariki at Te Pā Tū",
+    "summary": "Morning geothermal wonders at Wai-O-Tapu & Waimangu Volcanic Valley, followed by an unforgettable Winter Matariki Māori cultural evening and feast.",
+    "activities": [
+      {
+        "time": "8:10 AM",
+        "title": "Eco Thermal Park Tour (Wai-O-Tapu & Waimangu)",
+        "category": "nature",
+        "description": "4h 50m guided coach tour (be outside hotel 10 min early). Visit NZ's largest boiling mud pool, colourful Wai-O-Tapu hot springs, the 10:15 AM Lady Knox Geyser eruption, and Waimangu Volcanic Valley formed by the Mt Tarawera eruption. Returns 1:00 PM.",
+        "included": true,
+        "bookingNote": "Medium fitness required; uneven walking tracks.",
+        "officialUrl": "https://www.waiotapu.co.nz/"
+      },
+      {
+        "time": "4:10 PM",
+        "title": "Winter Matariki Evening Experience at Te Pā Tū",
+        "category": "culture",
+        "description": "5h 20m cultural celebration (ready in Regent of Rotorua lobby 30 min prior). Forest canapés, aperitif, blazing bonfires, song, drama, and a lavish 3-course Māori-fusion hāngī feast celebrating Matariki under winter skies. Returns 9:30 PM.",
+        "included": true,
+        "bookingNote": "Dress warmly for winter evening outdoors; wheelchair accessible.",
+        "officialUrl": "https://tepatu.nz/"
+      }
+    ],
+    "meals": ["Forest canapés, aperitif & 3-course Māori-fusion dinner at Te Pā Tū included"]
+  },
+  {
+    "date": "2027-06-16",
+    "dayNumber": 7,
+    "locationId": "christchurch",
+    "title": "Fly Rotorua (ROT) → Christchurch (CHC)",
+    "summary": "Morning flight to the South Island with private transfers on both ends, staying right on Cathedral Square.",
+    "flightIds": ["nz-5785"],
+    "activities": [
+      {
+        "time": "9:00 AM",
+        "title": "Private Transfer to Rotorua Airport (Hallmark)",
+        "category": "transit",
+        "description": "Pick-up from Regent of Rotorua to ROT airport (arriving 9:30 AM) for NZ 5785 departing 10:05 AM.",
+        "included": true
+      },
+      {
+        "time": "12:00 PM",
+        "title": "Arrive Christchurch & Private Transfer to Cathedral Square",
+        "category": "transit",
+        "description": "Hallmark Limousines transfer from CHC to Distinction Christchurch Hotel (14 Cathedral Square).",
+        "included": true
+      },
+      {
+        "time": "Afternoon",
+        "title": "Explore Avon River, Botanic Gardens & Cashel Mall",
+        "category": "free_time",
+        "description": "Walkable afternoon right outside your hotel — check out Riverside Market, the Botanic Gardens, or the Christchurch Tram. Early night before tomorrow's 6:00 AM alpine coach!",
+        "officialUrl": "https://www.christchurchnz.com/"
+      }
+    ]
+  },
+  {
+    "date": "2027-06-17",
+    "dayNumber": 8,
+    "locationId": "queenstown",
+    "title": "Scenic Coach: Christchurch → Lake Tekapo → Mt Cook → Queenstown",
+    "summary": "Epic 13-hour small-group alpine journey across the South Island via Lake Tekapo, Aoraki / Mt Cook National Park, and Tasman Glacier to Queenstown.",
+    "transitIds": ["bus-chc-zqn"],
+    "plannedLaundry": false,
+    "activities": [
+      {
+        "time": "6:00 AM",
+        "title": "Christchurch to Queenstown via Mt Cook Coach",
+        "category": "tour",
+        "description": "Be in Distinction Christchurch lobby 15 min early. Full-day guided minibus through Lake Tekapo, Mt Cook National Park, and Tasman Glacier with picnic lunch included. Drop-off at Rendezvous Heritage Queenstown around 7:00 PM.",
+        "included": true,
+        "officialUrl": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/canterbury/places/aoraki-mount-cook-national-park/"
+      }
+    ],
+    "meals": ["Picnic lunch included on coach tour"]
+  },
+  {
+    "date": "2027-06-18",
+    "dayNumber": 9,
+    "locationId": "queenstown",
+    "title": "Skyline Gondola, 3 Luge Rides & Mid-Trip Laundry",
+    "summary": "Relaxed Queenstown alpine day with midday Skyline Gondola & Luge rides and an easy afternoon to run laundry right in your apartment.",
+    "plannedLaundry": true,
+    "laundryNote": "Rendezvous Heritage Queenstown 2-Bedroom Apartment has an in-room washer & dryer, and today's schedule is light!",
+    "activities": [
+      {
+        "time": "12:00 PM",
+        "title": "Skyline Queenstown Gondola & 3 Luge Rides",
+        "category": "sightseeing",
+        "description": "Make your own way to Skyline Complex on Brecon Street (arrive 10 min early). Ride the steepest gondola in the Southern Hemisphere to Bob's Peak for 220° views over Lake Wakatipu & The Remarkables, plus 3 Luge rides and Skyline PhotoPass.",
+        "included": true,
+        "bookingNote": "Status: Pending Late in booking doc — confirm voucher prior to departure.",
+        "address": "Brecon Street, Queenstown",
+        "officialUrl": "https://www.skyline.co.nz/queenstown/"
+      },
+      {
+        "time": "Afternoon",
+        "title": "Queenstown Waterfront, Fergburger & In-Room Laundry",
+        "category": "free_time",
+        "description": "Stroll the lakefront gardens, grab a famous Fergburger, and refresh clothes using the apartment's washer & dryer."
+      }
+    ]
+  },
+  {
+    "date": "2027-06-19",
+    "dayNumber": 10,
+    "locationId": "queenstown",
+    "title": "Milford Sound Coach, Fjord Cruise & Scenic Flight Back",
+    "summary": "Full-day Fiordland bucket-list adventure: coach through Te Anau & Milford Road, fjord nature cruise, and fixed-wing scenic flight back to Queenstown.",
+    "transitIds": ["bus-zqn-milford"],
+    "activities": [
+      {
+        "time": "7:15 AM",
+        "title": "Milford Sound Coach / Cruise / Scenic Fly",
+        "category": "nature",
+        "description": "Ready 15 min prior to pick-up. Coach via Te Anau to Milford Sound, specialist-guided fjord cruise past waterfalls & wildlife, then return to Queenstown by fixed-wing scenic flight (back ~4:30 PM).",
+        "included": true,
+        "bookingNote": "Bring warm waterproof jacket, comfortable shoes, insect repellent. Cruise vessel is cashless.",
+        "officialUrl": "https://www.realnz.com/en/experiences/day-cruises/milford-sound-nature-cruises/"
+      }
+    ]
+  },
+  {
+    "date": "2027-06-20",
+    "dayNumber": 11,
+    "locationId": "sydney",
+    "title": "Fly Queenstown (ZQN) → Sydney (SYD)",
+    "summary": "Cross the Tasman Sea to Australia! Afternoon Qantas flight into Sydney and settle into Vibe Hotel Sydney in the CBD.",
+    "flightIds": ["qf-122"],
+    "activities": [
+      {
+        "time": "Afternoon",
+        "title": "Private Transfer to ZQN & Fly Qantas QF 122",
+        "category": "transit",
+        "description": "QF 122 departs Queenstown at 3:25 PM NZST and lands Sydney at 4:50 PM AEST. Ensure Australian ETAs are approved before boarding.",
+        "bookingNote": "ACTION ITEM: Reconfirm transfer pick-up times with Goway (doc shows placeholder 9:00 AM ZQN / 12:00 PM SYD)."
+      },
+      {
+        "time": "5:15 PM",
+        "title": "Private Transfer to Vibe Hotel Sydney (Instyle)",
+        "category": "transit",
+        "description": "Chauffeur meets inside arrivals hall at luggage carousel ~15 min after gating (1 suitcase + 1 carry-on per person). Check into Vibe Hotel Sydney (111 Goulburn St).",
+        "included": true
+      }
+    ]
+  },
+  {
+    "date": "2027-06-21",
+    "dayNumber": 12,
+    "locationId": "sydney",
+    "title": "Big Bus Sydney & Bondi Beach Hop-On Hop-Off",
+    "summary": "Flexible 24-hour open-top double-decker sightseeing covering both the Sydney Harbour city loop and the Bondi Beach coastal route.",
+    "activities": [
+      {
+        "time": "9:00 AM",
+        "title": "Big Bus Tours — 24-Hour Sydney & Bondi Ticket",
+        "category": "sightseeing",
+        "description": "1 ticket covering 2 routes (Sydney City & Bondi Beach, up to 34 stops, 9:00 AM – 4:55 PM every 30–45 min from Stop 1 Circular Quay). Includes Opera House, Harbour Bridge, Darling Harbour, Centennial Parklands, and Bondi Beach with digital commentary & onboard Wi-Fi.",
+        "included": true,
+        "officialUrl": "https://www.bigbustours.com/en/sydney/sydney-bus-tours"
+      }
+    ]
+  },
+  {
+    "date": "2027-06-22",
+    "dayNumber": 13,
+    "locationId": "sydney",
+    "title": "Sydney Harbour BridgeClimb Summit",
+    "summary": "Conquer the iconic upper arch of the Sydney Harbour Bridge with 360° views of the Opera House and harbour.",
+    "activities": [
+      {
+        "time": "11:05 AM",
+        "title": "BridgeClimb Summit Day (Midweek)",
+        "category": "tour",
+        "description": "Make your own way to 3 Cumberland Street, The Rocks (arrive 15 min early; reconfirm 24h prior). 3–3.5h guided climb along catwalks and ladders to the summit. Includes summit group photo, BridgeClimb cap, and commentary. Returns ~2:05 PM.",
+        "included": true,
+        "address": "3 Cumberland Street, The Rocks NSW 2000",
+        "bookingNote": "Min height 1.2m; breath test <0.05; no loose items/cameras on bridge (lockers & all-weather gear provided).",
+        "officialUrl": "https://www.bridgeclimb.com/"
+      },
+      {
+        "time": "Afternoon",
+        "title": "Explore The Rocks & Sydney Opera House Forecourt",
+        "category": "free_time",
+        "description": "Wander historic sandstone laneways in The Rocks and walk around Circular Quay to the Opera House.",
+        "officialUrl": "https://www.sydneyoperahouse.com/"
+      }
+    ]
+  },
+  {
+    "date": "2027-06-23",
+    "dayNumber": 14,
+    "locationId": "sydney",
+    "title": "Sydney Harbour View 2-Course Lunch Cruise",
+    "summary": "Scenic 90-minute midday harbour circuit aboard Captain Cook's super-cruiser Sydney 2000 with a 2-course à la carte lunch.",
+    "activities": [
+      {
+        "time": "12:10 PM",
+        "title": "Sydney Harbour View Lunch Cruise (Captain Cook)",
+        "category": "food",
+        "description": "Arrive at No. 6 Jetty Circular Quay at least 15 min prior (departs 12:30 PM from Circular Quay; finishes 2:00 PM). 2-course à la carte lunch (GF & vegan options available; beverages excluded) with open leisure decks for harbour photos.",
+        "included": true,
+        "address": "No. 6 Jetty, Circular Quay",
+        "officialUrl": "https://www.captaincook.com.au/"
+      }
+    ],
+    "meals": ["2-course Harbour Lunch Cruise included (beverages excluded)"]
+  },
+  {
+    "date": "2027-06-24",
+    "dayNumber": 15,
+    "locationId": "cairns",
+    "title": "Fly Sydney (SYD) → Cairns (CNS) & Esplanade",
+    "summary": "Trade crisp Sydney winter for Tropical North Queensland warmth! Morning Qantas flight to Cairns and check-in along the Esplanade.",
+    "flightIds": ["qf-922"],
+    "activities": [
+      {
+        "time": "9:35 AM",
+        "title": "Fly Qantas QF 922: Sydney → Cairns",
+        "category": "transit",
+        "description": "3h 10m flight arriving Cairns at 12:45 PM. Private Instyle chauffeur transfer to Pacific Hotel Cairns (43–45 Esplanade).",
+        "bookingNote": "ACTION ITEM: Update Goway transfer pick-up times (doc shows placeholder 11:00 AM SYD / 12:00 PM CNS)."
+      },
+      {
+        "time": "Afternoon",
+        "title": "Cairns Esplanade Lagoon & Night Markets",
+        "category": "free_time",
+        "description": "Stroll the waterfront Esplanade right outside your hotel, check out the Reef Fleet Terminal location for tomorrow morning, and visit the Cairns Night Markets.",
+        "officialUrl": "https://www.cairns.qld.gov.au/experience-cairns/cairns-esplanade"
+      }
+    ]
+  },
+  {
+    "date": "2027-06-25",
+    "dayNumber": 16,
+    "locationId": "cairns",
+    "title": "Reef Magic Great Barrier Reef Cruise (Moore Reef)",
+    "summary": "Full-day outer Great Barrier Reef adventure with 5 hours at the Reef Magic pontoon — snorkeling, glass-bottom boat, underwater observatory & buffet lunch.",
+    "activities": [
+      {
+        "time": "8:15 AM",
+        "title": "Reef Magic Great Barrier Reef Cruise",
+        "category": "nature",
+        "description": "Walk to Reef Fleet Terminal / Marlin Marina (1 Spence St — check-in 8:15 AM, final boarding 8:45 AM, departs 9:00 AM, returns 5:00 PM). 5 hours at Moore Reef pontoon with snorkel gear/wetsuits/prescription masks, glass-bottom boat, semi-submersible, underwater observatory, marine biologist & First Nations presentations, morning/afternoon tea, and tropical buffet lunch.",
+        "included": true,
+        "address": "Reef Fleet Terminal, 1 Spence Street, Cairns",
+        "bookingNote": "Bring swimmers, towel, SPF 30+ sunscreen, hat, sunglasses. Optional scuba/SeaTREK/helicopter flights extra.",
+        "officialUrl": "https://www.reefmagic.com.au/"
+      }
+    ],
+    "meals": ["Full Hotel Breakfast", "Morning/Afternoon Tea & Tropical Buffet Lunch on Reef Magic"]
+  },
+  {
+    "date": "2027-06-26",
+    "dayNumber": 17,
+    "locationId": "cairns",
+    "title": "Breakfast With The Koalas (Hartley's) & Laundry Afternoon",
+    "summary": "Morning wildlife adventure at Hartley's Crocodile Adventures with cooked breakfast & koala encounter, plus an open afternoon to use Pacific Hotel's guest laundry.",
+    "plannedLaundry": true,
+    "laundryNote": "Ideal second laundry stop! Tour finishes at 12:57 PM and Pacific Hotel Cairns has an in-house guest laundry (and dries reef swimwear before Uluru).",
+    "activities": [
+      {
+        "time": "8:30 AM",
+        "title": "Half-Day Breakfast With The Koalas at Hartley's",
+        "category": "nature",
+        "description": "Ready 10 min early (8:30 AM – 12:57 PM). Cooked breakfast on the deck overlooking Hartley's Lagoon, Wildlife Keeper koala encounter (9:00–9:30 AM), wildlife presentations, and Hartley's Lagoon crocodile boat cruise.",
+        "included": true,
+        "bookingNote": "Status: Pending On Request in booking doc.",
+        "officialUrl": "https://www.crocodileadventures.com/"
+      },
+      {
+        "time": "Afternoon",
+        "title": "In-House Laundry & Esplanade Pool Relaxation",
+        "category": "free_time",
+        "description": "Use Pacific Hotel Cairns's in-house guest laundry and pack for tomorrow's early 7:10 AM flight to Uluru."
+      }
+    ],
+    "meals": ["Cooked Breakfast with the Koalas at Hartley's Lagoon included"]
+  },
+  {
+    "date": "2027-06-27",
+    "dayNumber": 18,
+    "locationId": "uluru",
+    "title": "Fly Cairns (CNS) → Uluru (AYQ) & Night at Field of Light",
+    "summary": "Early flight into Australia's Red Centre, check in at Desert Gardens Hotel, and dine under Outback stars at A Night at Field of Light.",
+    "flightIds": ["qf-1963"],
+    "activities": [
+      {
+        "time": "7:10 AM",
+        "title": "Fly Qantas QF 1963: Cairns → Uluru (AYQ)",
+        "category": "transit",
+        "description": "2h 55m flight landing at Ayers Rock Airport at 9:35 AM ACST. Free Ayers Rock Resort shuttle connects to Desert Gardens Hotel.",
+        "bookingNote": "ACTION ITEM: Update Goway CNS hotel pick-up (doc shows 9:00 AM — needs ~5:15 AM for 7:10 AM flight!). Purchase 3-day Uluru-Kata Tjuta National Park pass for ages 16+.",
+        "officialUrl": "https://parksaustralia.gov.au/uluru/plan/passes/"
+      },
+      {
+        "time": "6:00 PM",
+        "title": "A Night at Field of Light (Sounds of Silence + Art Walk)",
+        "category": "culture",
+        "description": "4h 30m evening experience (confirm pickup 24h prior; departs 30 min before sunset, returns ~10:30 PM). Outback canapés & sparkling wine with didgeridoo at sunset, 3-course bush tucker buffet with Australian wines/beers, resident star talker, and self-guided walk through Bruce Munro's 50,000 illuminated glass spheres.",
+        "included": true,
+        "bookingNote": "Status: Pending On Request. Wear warm winter layers, long pants, and enclosed walking shoes.",
+        "officialUrl": "https://www.ayersrockresort.com.au/experiences/a-night-at-field-of-light"
+      }
+    ],
+    "meals": ["Hotel Breakfast (early/grab-and-go)", "Outback Canapés & 3-Course Bush Tucker Dinner at Field of Light"]
+  },
+  {
+    "date": "2027-06-28",
+    "dayNumber": 19,
+    "locationId": "uluru",
+    "title": "Desert Awakenings Sunrise, Kata Tjuta Domes & Wintjiri Wiru",
+    "summary": "Unforgettable Red Centre triple-header: sunrise breakfast & Uluru base walk, afternoon Walpa Gorge at Kata Tjuta, and Wintjiri Wiru drone & dinner show.",
+    "activities": [
+      {
+        "time": "5:15 AM",
+        "title": "Desert Awakenings Sunrise & Uluru Base Walk",
+        "category": "nature",
+        "description": "5h tour (departs 60 min before sunrise; returns 10:15 AM). Private remote sunrise viewing of Uluru & Kata Tjuta, open-air Aussie breakfast (bacon & egg rolls, homemade damper, coffee/tea), guided Kuniya walk to Mutitjulu Waterhole rock paintings, and Uluru Cultural Centre.",
+        "included": true,
+        "bookingNote": "Status: Pending On Request. National Park Entry Pass required (not included).",
+        "officialUrl": "https://www.ayersrockresort.com.au/experiences/desert-awakenings"
+      },
+      {
+        "time": "1:45 PM",
+        "title": "(SKD) SEIT Kata Tjuta Domes & Walpa Gorge",
+        "category": "nature",
+        "description": "3h guided tour (1:45 PM – 4:45 PM). Travel to Kata Tjuta (The Olgas) and walk into Walpa Gorge between the 36 massive conglomerate domes.",
+        "included": true,
+        "bookingNote": "Status: Pending On Request. Bring 1L water bottle, hat, sturdy shoes, and National Park pass.",
+        "officialUrl": "https://seitoutbackaustralia.com.au/"
+      },
+      {
+        "time": "6:30 PM",
+        "title": "Wintjiri Wiru Sunset Dinner & Drone Show",
+        "category": "culture",
+        "description": "3h experience (departs 1.5h before sunset; returns 9:30 PM). Native-infused cocktails at sunset, gourmet dinner hamper, and a breathtaking choreographed drone, laser, and projection retelling of the ancient Anangu Mala story over the desert.",
+        "included": true,
+        "bookingNote": "Status: Pending On Request. Desert nights in June get very chilly — wear warm jackets!",
+        "officialUrl": "https://www.ayersrockresort.com.au/experiences/wintjiri-wiru"
+      }
+    ],
+    "meals": ["Aussie Sunrise Breakfast (Desert Awakenings)", "Sunset Canapés & Gourmet Dinner Hamper (Wintjiri Wiru)"]
+  },
+  {
+    "date": "2027-06-29",
+    "dayNumber": 20,
+    "locationId": "melbourne",
+    "title": "Fly Uluru (AYQ) → Melbourne (MEL) & Southbank",
+    "summary": "Relaxed morning at Uluru (with free guest laundry available if needed!), midday Jetstar flight to Melbourne, and check-in at Crown Promenade Southbank.",
+    "flightIds": ["jq-665"],
+    "activities": [
+      {
+        "time": "12:10 PM",
+        "title": "Fly Jetstar JQ 665: Uluru → Melbourne",
+        "category": "transit",
+        "description": "2h 45m flight landing Melbourne Tullamarine at 3:25 PM AEST. Private Instyle minivan transfer to Crown Promenade Hotel (8 Whiteman St, Southbank).",
+        "bookingNote": "ACTION ITEM: Update Goway MEL pick-up time (doc shows placeholder 12:00 PM; flight lands 3:25 PM)."
+      },
+      {
+        "time": "Evening",
+        "title": "Southbank Yarra River Promenade",
+        "category": "free_time",
+        "description": "Stroll the riverside promenade right outside Crown Promenade for dinner and city lights.",
+        "officialUrl": "https://www.visitmelbourne.com/"
+      }
+    ]
+  },
+  {
+    "date": "2027-06-30",
+    "dayNumber": 21,
+    "locationId": "melbourne",
+    "title": "(M4) Melbourne City, Moonlit Sanctuary & Phillip Island Penguins",
+    "summary": "Small-group combo tour through Melbourne's laneways & landmarks, kangaroo/koala encounters at Moonlit Sanctuary, and sunset Little Penguins on Phillip Island.",
+    "transitIds": ["bus-mel-phillip"],
+    "activities": [
+      {
+        "time": "12:55 PM",
+        "title": "(M4) Melbourne City + Moonlit Sanctuary + Phillip Island",
+        "category": "tour",
+        "description": "Small-group tour (max 11 guests) picking up at Crown Promenade entrance. Covers Federation Square, MCG, St Patrick's Cathedral, Albert Park, Brighton Beach, Melbourne laneways, Moonlit Sanctuary wildlife park, The Nobbies fur seal colony, and the Phillip Island Penguin Parade. Returns ~8:30–9:00 PM.",
+        "included": true,
+        "bookingNote": "Dress warmly with windproof/waterproof jacket for Bass Strait coast in winter. Meals excluded.",
+        "officialUrl": "https://www.penguins.org.au/attractions/penguin-parade/"
+      }
+    ]
+  },
+  {
+    "date": "2027-07-01",
+    "dayNumber": 22,
+    "locationId": "melbourne",
+    "title": "Free Day in Melbourne",
+    "summary": "Open final full day in Australia — explore Queen Victoria Market, Melbourne Skydeck, Fitzroy cafes, or final souvenir shopping along Southbank.",
+    "activities": [
+      {
+        "time": "Flex",
+        "title": "Free Day to Explore Melbourne",
+        "category": "free_time",
+        "description": "Ideas nearby: Queen Victoria Market, Melbourne Skydeck (Eureka Tower in Southbank), Royal Botanic Gardens Victoria, NGV Art Gallery, or Melbourne's famous specialty coffee laneways (Degraves St & Centre Place).",
+        "officialUrl": "https://www.visitmelbourne.com/regions/melbourne/see-and-do"
+      }
+    ]
+  },
+  {
+    "date": "2027-07-02",
+    "dayNumber": 23,
+    "locationId": "melbourne",
+    "title": "Fly Home: Melbourne (MEL) → Los Angeles (LAX) → Orlando (MCO)",
+    "summary": "Morning private transfer to Melbourne Airport and Delta flights across the Pacific back home to Orlando (landing the same calendar evening!).",
+    "flightIds": ["dl-0012", "dl-0867"],
+    "activities": [
+      {
+        "time": "7:50 AM",
+        "title": "Private Minivan Transfer to Melbourne Airport (MEL)",
+        "category": "transit",
+        "description": "Be outside Crown Promenade 10 min early (7:50 AM – 8:20 AM transfer) for DL 12 departing 10:00 AM.",
+        "included": true
+      },
+      {
+        "time": "10:00 AM",
+        "title": "Delta DL 12 (MEL → LAX) & DL 867 (LAX → MCO)",
+        "category": "transit",
+        "description": "Arrive LAX at 7:33 AM PDT (same day via Date Line), clear US Customs & Immigration during 3h 22m layover, depart LAX at 10:55 AM, and arrive home in Orlando (MCO) at 6:49 PM EDT!"
+      }
+    ]
+  }
+]

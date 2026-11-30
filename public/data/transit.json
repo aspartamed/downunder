@@ -1,0 +1,284 @@
+[
+  {
+    "id": "bus-akl-piha",
+    "type": "tour_bus",
+    "operator": "Bush and Beach",
+    "name": "(BB3) Best of Both Worlds: Auckland City & Piha Rainforest",
+    "date": "2027-06-13",
+    "fromLocationId": "auckland",
+    "toLocationId": "auckland",
+    "departureTime": "8:45 AM",
+    "arrivalTime": "5:30 PM",
+    "duration": "8h 45m",
+    "routeCoords": [
+      [-36.8485, 174.7633],
+      [-36.8601, 174.7777],
+      [-36.8266, 174.7997],
+      [-36.8434, 174.7495],
+      [-36.9532, 174.6097],
+      [-36.9529, 174.4688],
+      [-36.8485, 174.7633]
+    ],
+    "summary": "Full-day guided small-group coach combining Auckland city landmarks & Māori history in the morning with Waitakere Ranges rainforest and black-sand Piha Beach in the afternoon. Afternoon tea included.",
+    "officialUrl": "https://www.bushandbeach.co.nz/",
+    "stops": [
+      {
+        "name": "Adina CityLife Auckland Pick-up",
+        "time": "8:45 AM",
+        "coords": [-36.8485, 174.7633],
+        "description": "Be outside the hotel 10 minutes prior to pick-up. Meet your Bush and Beach guide for the morning Auckland City exploration."
+      },
+      {
+        "name": "Auckland Domain",
+        "time": "Morning",
+        "coords": [-36.8601, 174.7777],
+        "description": "Explore Auckland's oldest park built around the Pukekawa volcanic crater and learn the Māori history of Tāmaki Makaurau.",
+        "officialUrl": "https://www.aucklandcouncil.govt.nz/parks-recreation/Pages/park-details.aspx?Location=121"
+      },
+      {
+        "name": "Mount Victoria (Takarunga), Devonport",
+        "time": "Morning",
+        "coords": [-36.8266, 174.7997],
+        "highlight": true,
+        "description": "Sweeping harbour panoramas across Waitematā Harbour, Rangitoto Island, and the Auckland skyline, plus a scenic beachside cafe stop."
+      },
+      {
+        "name": "Westhaven Marina",
+        "time": "Late Morning",
+        "coords": [-36.8434, 174.7495],
+        "description": "Stroll past the Southern Hemisphere's largest marina in the 'City of Sails' with Harbour Bridge photo opportunities. Lunch can be purchased en route."
+      },
+      {
+        "name": "Arataki Visitor Centre, Waitakere Ranges",
+        "time": "Early Afternoon",
+        "coords": [-36.9532, 174.6097],
+        "highlight": true,
+        "description": "Perched high on the Waitakere ridge with panoramic views across rainforest to both of Auckland's harbours. View traditional Māori carvings and hear their cultural significance before walking easy rainforest tracks among giant tree ferns, silver ferns, and kauri trees.",
+        "officialUrl": "https://www.aucklandcouncil.govt.nz/parks-recreation/Pages/park-details.aspx?Location=207"
+      },
+      {
+        "name": "Piha Black Sand Beach & Afternoon Tea",
+        "time": "Mid-Afternoon",
+        "coords": [-36.9529, 174.4688],
+        "highlight": true,
+        "description": "Walk the rugged, wild west coast iron-sand beach beneath Lion Rock. Includes New Zealand-style afternoon tea with biscuits, tea, coffee, or juice before returning to Auckland CBD by 5:30 PM.",
+        "officialUrl": "https://www.piha.co.nz/"
+      }
+    ],
+    "notes": "Bring comfortable walking shoes and suitable outdoor clothing. Lunch is not included (time provided to purchase en route)."
+  },
+  {
+    "id": "bus-akl-rot",
+    "type": "tour_bus",
+    "operator": "Bush and Beach",
+    "name": "(BB7AR) Auckland to Rotorua via Hobbiton",
+    "date": "2027-06-14",
+    "fromLocationId": "auckland",
+    "toLocationId": "rotorua",
+    "departureTime": "6:45 AM",
+    "arrivalTime": "2:15 PM",
+    "duration": "7h 30m",
+    "routeCoords": [
+      [-36.8485, 174.7633],
+      [-37.185, 174.991],
+      [-37.8721, 175.6829],
+      [-38.1368, 176.2497]
+    ],
+    "summary": "Guided scenic coach transfer from Auckland through the Waikato countryside to Hobbiton Movie Set (including Bagshot Row interior & Party Marquee buffet lunch), continuing to your Rotorua hotel.",
+    "officialUrl": "https://www.hobbitontours.com/",
+    "stops": [
+      {
+        "name": "Adina CityLife Auckland Pick-up",
+        "time": "6:45 AM",
+        "coords": [-36.8485, 174.7633],
+        "description": "Be outside the hotel 10 minutes prior to 6:45 AM pick-up. Travel south over the Bombay Hills into the lush green rolling farmland of the Waikato region with live commentary on regional history and film locations."
+      },
+      {
+        "name": "The Shire's Rest & Hobbiton Movie Set Tour",
+        "time": "Mid-Morning",
+        "duration": "~2h 30m",
+        "coords": [-37.8721, 175.6829],
+        "highlight": true,
+        "description": "Guided tour of the 12-acre 'Lord of the Rings' and 'The Hobbit' green set: 44 Hobbit Holes, Bag End gate photo op, the Mill, double-arch bridge, Party Tree, and a walk inside a fully themed Hobbit Hole interior.",
+        "officialUrl": "https://www.hobbitontours.com/"
+      },
+      {
+        "name": "The Green Dragon Inn & Party Marquee Lunch",
+        "time": "Midday",
+        "coords": [-37.8712, 175.6815],
+        "highlight": true,
+        "description": "Cross the stone bridge to The Green Dragon Inn for a complimentary Southfarthing ale, cider, or ginger beer, followed by an included Hobbit-style buffet lunch feast in the Party Marquee."
+      },
+      {
+        "name": "Regent of Rotorua Drop-off",
+        "time": "2:15 PM",
+        "coords": [-38.1368, 176.2497],
+        "description": "Scenic afternoon drive over the Kaimai Ranges into Rotorua with direct drop-off at Regent of Rotorua."
+      }
+    ],
+    "notes": "Lunch included. Hobbiton Movie Set tour is shared with other guests. Bring comfortable walking shoes and layered winter outdoor clothing."
+  },
+  {
+    "id": "bus-chc-zqn",
+    "type": "tour_bus",
+    "operator": "Scenic Minibus (Goway)",
+    "name": "Christchurch to Queenstown via Lake Tekapo & Aoraki / Mt Cook",
+    "date": "2027-06-17",
+    "fromLocationId": "christchurch",
+    "toLocationId": "queenstown",
+    "departureTime": "6:00 AM",
+    "arrivalTime": "7:00 PM",
+    "duration": "13h 00m",
+    "routeCoords": [
+      [-43.5321, 172.6362],
+      [-44.0047, 170.4771],
+      [-44.1489, 170.118],
+      [-43.7347, 170.0961],
+      [-44.5882, 169.6438],
+      [-45.0312, 168.6626]
+    ],
+    "summary": "Small-group 13-hour fully guided alpine coach transfer across the Canterbury Plains and Mackenzie Country via Lake Tekapo, Aoraki / Mt Cook National Park, and Tasman Glacier to Queenstown. Picnic lunch included.",
+    "officialUrl": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/canterbury/places/aoraki-mount-cook-national-park/",
+    "stops": [
+      {
+        "name": "Distinction Christchurch Hotel Pick-up",
+        "time": "6:00 AM",
+        "coords": [-43.5321, 172.6362],
+        "description": "Be in the hotel lobby at least 15 minutes prior to 6:00 AM pick-up. Travel southwest across the Canterbury Plains into the Mackenzie Basin."
+      },
+      {
+        "name": "Lake Tekapo & Church of the Good Shepherd",
+        "time": "Mid-Morning",
+        "coords": [-44.0047, 170.4771],
+        "highlight": true,
+        "description": "Marvel at the milky-turquoise glacial waters of Lake Tekapo framed by snow-dusted Southern Alps.",
+        "officialUrl": "https://www.mackenzienz.com/"
+      },
+      {
+        "name": "Aoraki / Mount Cook National Park & Tasman Glacier",
+        "time": "Midday",
+        "coords": [-43.7347, 170.0961],
+        "highlight": true,
+        "description": "Explore the dramatic alpine valleys beneath New Zealand's highest peak (Aoraki / Mt Cook) and Tasman Glacier, enjoying an included picnic lunch surrounded by towering peaks.",
+        "officialUrl": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/canterbury/places/aoraki-mount-cook-national-park/"
+      },
+      {
+        "name": "Lindis Pass & Kawarau Gorge",
+        "time": "Afternoon",
+        "coords": [-44.5882, 169.6438],
+        "description": "Cross the golden tussock alpine highway of Lindis Pass and wind through Central Otago fruit country and the dramatic Kawarau Gorge."
+      },
+      {
+        "name": "Rendezvous Heritage Queenstown Drop-off",
+        "time": "7:00 PM",
+        "coords": [-45.0312, 168.6626],
+        "description": "Arrive in Queenstown and check into your Interconnecting Two Bedroom Apartment overlooking Lake Wakatipu."
+      }
+    ],
+    "notes": "Picnic lunch included. Dress warmly in winter layers — June is winter in the Southern Alps!"
+  },
+  {
+    "id": "bus-zqn-milford",
+    "type": "tour_bus",
+    "operator": "Milford Sound Coach / Cruise / Fly",
+    "name": "Milford Sound Coach, Fjord Cruise & Scenic Return Flight",
+    "date": "2027-06-19",
+    "fromLocationId": "queenstown",
+    "toLocationId": "queenstown",
+    "departureTime": "7:15 AM",
+    "arrivalTime": "4:30 PM",
+    "duration": "9h 15m",
+    "routeCoords": [
+      [-45.0312, 168.6626],
+      [-45.4145, 167.7181],
+      [-44.7642, 167.9866],
+      [-44.6716, 167.9256],
+      [-45.0312, 168.6626]
+    ],
+    "summary": "Full-day Fiordland showcase: scenic coach from Queenstown via Te Anau and Milford Road, nature cruise along Milford Sound past waterfalls and wildlife, then a fixed-wing scenic flight back over the Southern Alps to Queenstown!",
+    "officialUrl": "https://www.realnz.com/en/experiences/day-cruises/milford-sound-nature-cruises/",
+    "stops": [
+      {
+        "name": "Queenstown Pick-up",
+        "time": "7:15 AM",
+        "coords": [-45.0312, 168.6626],
+        "description": "Be ready at least 15 minutes prior to 7:15 AM pick-up. Travel along Lake Wakatipu toward Fiordland National Park."
+      },
+      {
+        "name": "Te Anau & Scenic Milford Road",
+        "time": "Mid-Morning",
+        "coords": [-45.4145, 167.7181],
+        "description": "Brief comfort stop in Te Anau before ascending the Milford Road through beech rainforest, Mirror Lakes, Eglinton Valley, and the Homer Tunnel."
+      },
+      {
+        "name": "Milford Sound Nature Cruise",
+        "time": "Midday",
+        "coords": [-44.6716, 167.9256],
+        "highlight": true,
+        "description": "Leisurely specialist-guided cruise along the full length of Milford Sound past Mitre Peak and towering waterfalls. Watch for fur seals, dolphins, and Fiordland crested penguins. Vessel is cashless."
+      },
+      {
+        "name": "Milford Sound Runway → Queenstown Scenic Flight",
+        "time": "Afternoon",
+        "coords": [-44.6733, 167.9233],
+        "highlight": true,
+        "description": "Transfer to the Milford Sound airstrip and board a fixed-wing aircraft for a breathtaking aerial return over glaciers, alpine lakes, and jagged Fiordland peaks back to Queenstown (arriving ~4:30 PM)."
+      }
+    ],
+    "notes": "Bring comfortable shoes, waterproof jacket, warm winter clothing, and insect repellent. Note: the cruise vessel is cashless."
+  },
+  {
+    "id": "bus-mel-phillip",
+    "type": "tour_bus",
+    "operator": "Small Group Touring (M4)",
+    "name": "(M4) Melbourne City Tour + Moonlit Sanctuary & Phillip Island Penguin Parade",
+    "date": "2027-06-30",
+    "fromLocationId": "melbourne",
+    "toLocationId": "melbourne",
+    "departureTime": "12:55 PM",
+    "arrivalTime": "9:00 PM",
+    "duration": "8h 05m",
+    "routeCoords": [
+      [-37.8224, 144.9598],
+      [-37.818, 144.9691],
+      [-37.9186, 144.987],
+      [-38.2041, 145.2571],
+      [-38.526, 145.1157],
+      [-38.5105, 145.1489],
+      [-37.8224, 144.9598]
+    ],
+    "summary": "Small-group (max 11 passengers) combo tour exploring Melbourne's iconic landmarks & laneways, meeting kangaroos & koalas at Moonlit Sanctuary, viewing fur seals at The Nobbies, and watching the sunset Penguin Parade on Phillip Island.",
+    "officialUrl": "https://www.penguins.org.au/attractions/penguin-parade/",
+    "stops": [
+      {
+        "name": "Crown Promenade Hotel Pick-up & Melbourne Highlights",
+        "time": "12:55 PM",
+        "coords": [-37.8224, 144.9598],
+        "description": "Be ready 10 minutes before pick-up at Crown Promenade entrance (reconfirm morning city vs afternoon Eureka Tower departure timing with guide). Highlights include Federation Square, MCG sports precinct, St Patrick's Cathedral, Albert Park F1 circuit, Brighton Beach, and famed Melbourne laneways."
+      },
+      {
+        "name": "Moonlit Sanctuary Conservation Park",
+        "time": "Afternoon",
+        "coords": [-38.2041, 145.2571],
+        "highlight": true,
+        "description": "Meet endangered Australian wildlife up close: kangaroos, wallabies, koalas, colourful native birds, and reptiles (admission included).",
+        "officialUrl": "https://moonlitsanctuary.com.au/"
+      },
+      {
+        "name": "Cape Woolamai & The Nobbies (Phillip Island)",
+        "time": "Late Afternoon",
+        "coords": [-38.526, 145.1157],
+        "description": "Scenic coastal views of Bass Strait surf beaches and Seal Rocks at The Nobbies — home to Australia's largest colony of fur seals."
+      },
+      {
+        "name": "Phillip Island Penguin Parade (Winter Sunset)",
+        "time": "Dusk (~5:30–7:30 PM)",
+        "coords": [-38.5105, 145.1489],
+        "highlight": true,
+        "description": "Meander along the boardwalk to the viewing platform to watch wild Little Penguins waddle ashore at dusk to their burrows. Dinner available at the Penguin Parade Visitor Centre in winter months before returning to Melbourne (~8:30–9:00 PM).",
+        "officialUrl": "https://www.penguins.org.au/attractions/penguin-parade/"
+      }
+    ],
+    "notes": "Warm, windproof and waterproof clothing is strongly recommended for the exposed Bass Strait boardwalk in June winter! Meals/beverages excluded."
+  }
+]

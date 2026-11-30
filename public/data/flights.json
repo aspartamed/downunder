@@ -1,0 +1,265 @@
+[
+  {
+    "id": "dl-0484",
+    "flightNumber": "DL 484",
+    "iataCode": "DL484",
+    "airline": "Delta Air Lines",
+    "date": "2027-06-09",
+    "origin": {
+      "code": "MCO",
+      "name": "Orlando International Airport",
+      "city": "Orlando",
+      "coords": [28.4312, -81.3081]
+    },
+    "destination": {
+      "code": "LAX",
+      "name": "Los Angeles International Airport",
+      "city": "Los Angeles",
+      "coords": [33.9416, -118.4085]
+    },
+    "plannedDeparture": "2027-06-09T07:00:00-04:00",
+    "plannedArrival": "2027-06-09T09:43:00-07:00",
+    "duration": "5h 43m",
+    "seats": [],
+    "toLocationId": "los-angeles",
+    "links": {
+      "airlineStatus": "https://www.delta.com/flight-status/"
+    },
+    "notes": "Flight 1 (split across two family reservations). Add seat numbers in flights.json once selected."
+  },
+  {
+    "id": "nz-5",
+    "flightNumber": "NZ 5",
+    "iataCode": "NZ5",
+    "airline": "Air New Zealand",
+    "date": "2027-06-10",
+    "origin": {
+      "code": "LAX",
+      "name": "Los Angeles International Airport",
+      "city": "Los Angeles",
+      "coords": [33.9416, -118.4085],
+      "terminal": "B"
+    },
+    "destination": {
+      "code": "AKL",
+      "name": "Auckland Airport",
+      "city": "Auckland",
+      "coords": [-37.0082, 174.785],
+      "terminal": "I"
+    },
+    "plannedDeparture": "2027-06-10T22:10:00-07:00",
+    "plannedArrival": "2027-06-12T06:00:00+12:00",
+    "duration": "12h 50m",
+    "seats": [],
+    "fromLocationId": "los-angeles",
+    "toLocationId": "auckland",
+    "links": {
+      "airlineStatus": "https://www.airnewzealand.com/arrivals-and-departures"
+    },
+    "notes": "Flight 2 — Crosses the International Date Line (June 11 is skipped in transit). Complete NZ Traveller Declaration within 24h before departure."
+  },
+  {
+    "id": "nz-5785",
+    "flightNumber": "NZ 5785",
+    "iataCode": "NZ5785",
+    "airline": "Air New Zealand",
+    "date": "2027-06-16",
+    "origin": {
+      "code": "ROT",
+      "name": "Rotorua Airport",
+      "city": "Rotorua",
+      "coords": [-38.1092, 176.3172]
+    },
+    "destination": {
+      "code": "CHC",
+      "name": "Christchurch International Airport",
+      "city": "Christchurch",
+      "coords": [-43.4894, 172.5322]
+    },
+    "plannedDeparture": "2027-06-16T10:05:00+12:00",
+    "plannedArrival": "2027-06-16T12:00:00+12:00",
+    "duration": "1h 55m",
+    "seats": [],
+    "fromLocationId": "rotorua",
+    "toLocationId": "christchurch",
+    "links": {
+      "airlineStatus": "https://www.airnewzealand.com/arrivals-and-departures"
+    },
+    "notes": "Flight 3 — Private Hallmark Limousines transfers arranged on both ends (9:00 AM Rotorua pick-up; 12:00 PM Christchurch arrival)."
+  },
+  {
+    "id": "qf-122",
+    "flightNumber": "QF 122",
+    "iataCode": "QF122",
+    "airline": "Qantas",
+    "date": "2027-06-20",
+    "origin": {
+      "code": "ZQN",
+      "name": "Queenstown Airport",
+      "city": "Queenstown",
+      "coords": [-45.0211, 168.7392]
+    },
+    "destination": {
+      "code": "SYD",
+      "name": "Sydney Kingsford Smith Airport",
+      "city": "Sydney",
+      "coords": [-33.9399, 151.1753],
+      "terminal": "1"
+    },
+    "plannedDeparture": "2027-06-20T15:25:00+12:00",
+    "plannedArrival": "2027-06-20T16:50:00+10:00",
+    "duration": "3h 25m",
+    "seats": [],
+    "fromLocationId": "queenstown",
+    "toLocationId": "sydney",
+    "links": {
+      "airlineStatus": "https://www.qantas.com/us/en/travel-info/flight-status.html"
+    },
+    "notes": "Flight 4 — International Tasman crossing (Australian ETA required). Heads up: Goway transfer doc currently lists placeholder times (9:00 AM ZQN / 12:00 PM SYD) — reconfirm with Goway to match QF 122."
+  },
+  {
+    "id": "qf-922",
+    "flightNumber": "QF 922",
+    "iataCode": "QF922",
+    "airline": "Qantas",
+    "date": "2027-06-24",
+    "origin": {
+      "code": "SYD",
+      "name": "Sydney Kingsford Smith Airport",
+      "city": "Sydney",
+      "coords": [-33.9399, 151.1753],
+      "terminal": "3"
+    },
+    "destination": {
+      "code": "CNS",
+      "name": "Cairns Airport",
+      "city": "Cairns",
+      "coords": [-16.8858, 145.7553],
+      "terminal": "2"
+    },
+    "plannedDeparture": "2027-06-24T09:35:00+10:00",
+    "plannedArrival": "2027-06-24T12:45:00+10:00",
+    "duration": "3h 10m",
+    "seats": [],
+    "fromLocationId": "sydney",
+    "toLocationId": "cairns",
+    "links": {
+      "airlineStatus": "https://www.qantas.com/us/en/travel-info/flight-status.html"
+    },
+    "notes": "Flight 5 — Heads up: Goway transfer doc currently lists placeholder times (11:00 AM SYD / 12:00 PM CNS) — update with Goway to match 9:35 AM departure & 12:45 PM arrival."
+  },
+  {
+    "id": "qf-1963",
+    "flightNumber": "QF 1963",
+    "iataCode": "QF1963",
+    "airline": "Qantas",
+    "date": "2027-06-27",
+    "origin": {
+      "code": "CNS",
+      "name": "Cairns Airport",
+      "city": "Cairns",
+      "coords": [-16.8858, 145.7553]
+    },
+    "destination": {
+      "code": "AYQ",
+      "name": "Ayers Rock Airport (Connellan)",
+      "city": "Uluru / Yulara",
+      "coords": [-25.1861, 130.9756]
+    },
+    "plannedDeparture": "2027-06-27T07:10:00+10:00",
+    "plannedArrival": "2027-06-27T09:35:00+09:30",
+    "duration": "2h 55m",
+    "seats": [],
+    "fromLocationId": "cairns",
+    "toLocationId": "uluru",
+    "links": {
+      "airlineStatus": "https://www.qantas.com/us/en/travel-info/flight-status.html"
+    },
+    "notes": "Flight 6 — Heads up: Goway transfer doc currently lists 9:00 AM pick-up from Pacific Hotel Cairns — update with Goway for 7:10 AM flight! Complimentary resort shuttle runs from AYQ airport to Desert Gardens Hotel."
+  },
+  {
+    "id": "jq-665",
+    "flightNumber": "JQ 665",
+    "iataCode": "JQ665",
+    "airline": "Jetstar",
+    "date": "2027-06-29",
+    "origin": {
+      "code": "AYQ",
+      "name": "Ayers Rock Airport (Connellan)",
+      "city": "Uluru / Yulara",
+      "coords": [-25.1861, 130.9756]
+    },
+    "destination": {
+      "code": "MEL",
+      "name": "Melbourne Airport (Tullamarine)",
+      "city": "Melbourne",
+      "coords": [-37.669, 144.841]
+    },
+    "plannedDeparture": "2027-06-29T12:10:00+09:30",
+    "plannedArrival": "2027-06-29T15:25:00+10:00",
+    "duration": "2h 45m",
+    "seats": [],
+    "fromLocationId": "uluru",
+    "toLocationId": "melbourne",
+    "links": {
+      "airlineStatus": "https://www.jetstar.com/au/en/flight-status"
+    },
+    "notes": "Flight 7 — Heads up: Goway MEL arrival transfer currently lists 12:00 PM placeholder — update with Goway for 3:25 PM JQ 665 arrival."
+  },
+  {
+    "id": "dl-0012",
+    "flightNumber": "DL 12",
+    "iataCode": "DL12",
+    "airline": "Delta Air Lines",
+    "date": "2027-07-02",
+    "origin": {
+      "code": "MEL",
+      "name": "Melbourne Airport (Tullamarine)",
+      "city": "Melbourne",
+      "coords": [-37.669, 144.841],
+      "terminal": "2"
+    },
+    "destination": {
+      "code": "LAX",
+      "name": "Los Angeles International Airport",
+      "city": "Los Angeles",
+      "coords": [33.9416, -118.4085]
+    },
+    "plannedDeparture": "2027-07-02T10:00:00+10:00",
+    "plannedArrival": "2027-07-02T07:33:00-07:00",
+    "duration": "14h 33m",
+    "seats": [],
+    "fromLocationId": "melbourne",
+    "links": {
+      "airlineStatus": "https://www.delta.com/flight-status/"
+    },
+    "notes": "Flight 8 (Leg 1 of 2) — Crosses International Date Line eastbound, landing in LAX the same morning (7:33 AM) with a 3h 22m layover before DL 867 to MCO."
+  },
+  {
+    "id": "dl-0867",
+    "flightNumber": "DL 867",
+    "iataCode": "DL867",
+    "airline": "Delta Air Lines",
+    "date": "2027-07-02",
+    "origin": {
+      "code": "LAX",
+      "name": "Los Angeles International Airport",
+      "city": "Los Angeles",
+      "coords": [33.9416, -118.4085]
+    },
+    "destination": {
+      "code": "MCO",
+      "name": "Orlando International Airport",
+      "city": "Orlando",
+      "coords": [28.4312, -81.3081]
+    },
+    "plannedDeparture": "2027-07-02T10:55:00-07:00",
+    "plannedArrival": "2027-07-02T18:49:00-04:00",
+    "duration": "4h 54m",
+    "seats": [],
+    "links": {
+      "airlineStatus": "https://www.delta.com/flight-status/"
+    },
+    "notes": "Flight 8 (Leg 2 of 2) — Final leg home to Orlando (MCO)."
+  }
+]
