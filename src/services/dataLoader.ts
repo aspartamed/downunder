@@ -39,11 +39,39 @@ export async function loadTripData(): Promise<LoadedTripData> {
   transit.forEach((t) => transitMap.set(t.id, t));
 
   const daysByLocation = new Map<string, DayPlan[]>();
+  const addDayToLocation = (locId: string | undefined, day: DayPlan) => {
+    if (!locId || !locationMap.has(locId)) return;
+    const arr = daysByLocation.get(locId) ?? [];
+    if (!arr.some((existing) => existing.date === day.date)) {
+      arr.push(day);
+      daysByLocation.set(locId, arr);
+    }
+  };
+
   sortedDays.forEach((d) => {
-    const arr = daysByLocation.get(d.locationId) ?? [];
-    arr.push(d);
-    daysByLocation.set(d.locationId, arr);
+    addDayToLocation(d.locationId, d);
+
+    // Also attach travel days to both the departing and arriving city
+    (d.flightIds ?? []).forEach((fid) => {
+      const f = flightMap.get(fid);
+      if (!f) return;
+      if (f.fromLocationId && f.date === d.date) {
+        addDayToLocation(f.fromLocationId, d);
+      }
+      if (f.toLocationId && f.plannedArrival.slice(0, 10) === d.date) {
+        addDayToLocation(f.toLocationId, d);
+      }
+    });
+
+    (d.transitIds ?? []).forEach((tid) => {
+      const t = transitMap.get(tid);
+      if (!t) return;
+      if (t.fromLocationId) addDayToLocation(t.fromLocationId, d);
+      if (t.toLocationId) addDayToLocation(t.toLocationId, d);
+    });
   });
+
+  daysByLocation.forEach((arr) => arr.sort((a, b) => a.date.localeCompare(b.date)));
 
   const { byDate: laundryByDate, laundryDays } = computeLaundryPlan(
     sortedDays,

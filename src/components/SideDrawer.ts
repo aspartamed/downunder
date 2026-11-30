@@ -265,7 +265,7 @@ export class SideDrawer {
     `;
 
     const daysHtml = days
-      .map((day) => this.renderDayAccordion(day))
+      .map((day) => this.renderDayAccordion(day, loc))
       .join('');
 
     return `
@@ -317,7 +317,7 @@ export class SideDrawer {
     `;
   }
 
-  private renderDayAccordion(day: DayPlan): string {
+  private renderDayAccordion(day: DayPlan, loc: LocationItem): string {
     const laundry = this.data.laundryByDate.get(day.date);
     const laundryPill = laundry
       ? laundry.isLaundryDay
@@ -328,6 +328,15 @@ export class SideDrawer {
             ? `<span class="meta-pill pill-warn">Laundry Day ${laundry.daysSinceLastLaundry}</span>`
             : `<span class="meta-pill pill-neutral">Day ${laundry.daysSinceLastLaundry}/${this.data.meta.laundryTargetDays || 7} laundry</span>`
       : '';
+
+    const hasTravel = (day.flightIds?.length ?? 0) > 0 || (day.transitIds?.length ?? 0) > 0;
+    const isDepartingHere = hasTravel && day.date === loc.departureDate;
+    const isArrivingHere = hasTravel && day.date === loc.arrivalDate && day.locationId === loc.id;
+    const travelRolePill = isDepartingHere
+      ? '<span class="meta-pill pill-warn">✈️ Departure Day</span>'
+      : isArrivingHere
+        ? '<span class="meta-pill pill-good">📍 Arrival Day</span>'
+        : '';
 
     const activitiesHtml = day.activities.map((a) => this.renderActivityItem(a)).join('');
 
@@ -342,6 +351,7 @@ export class SideDrawer {
           <div class="day-card-head-main">
             <div class="day-card-title">${escapeHtml(day.title)}</div>
             <div class="day-card-badges">
+              ${travelRolePill}
               ${laundryPill}
               <span class="weather-inline-slot" data-weather-date="${escapeHtml(day.date)}"></span>
             </div>

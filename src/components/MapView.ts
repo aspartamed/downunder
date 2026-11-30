@@ -12,32 +12,33 @@ const TILE_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 /**
- * Generates a smooth curved arc between two [lat, lng] coordinates,
- * properly unwrapping longitude across the Pacific antimeridian (180°).
+ * Normalizes coordinates into a continuous Pacific-centered [0..360] longitude frame
+ * so Australia/NZ (130°..176°), Los Angeles (241.6°), and Orlando (278.7°) all render
+ * on one unbroken map with connected flight arcs (MCO → LAX → AKL → ... → MEL → LAX → MCO).
+ */
+function normalizeCoord(coord: [number, number]): [number, number] {
+  const [lat, lng] = coord;
+  return [lat, lng < 0 ? lng + 360 : lng];
+}
+
+/**
+ * Generates a smooth curved arc between two [lat, lng] coordinates
+ * in the Pacific-centered coordinate frame.
  */
 function buildCurvedArc(
   start: [number, number],
   end: [number, number],
   steps = 48
 ): [number, number][] {
-  const [lat1, rawLng1] = start;
-  let [lat2, rawLng2] = end;
-
-  // Unwrap longitudes so Pacific flights arc eastward/westward cleanly
-  let lng1 = rawLng1;
-  let lng2 = rawLng2;
-  if (lng1 < 0 && lng2 > 0 && lng2 - lng1 > 180) {
-    lng1 += 360;
-  } else if (lng2 < 0 && lng1 > 0 && lng1 - lng2 > 180) {
-    lng2 += 360;
-  }
+  const [lat1, lng1] = normalizeCoord(start);
+  const [lat2, lng2] = normalizeCoord(end);
 
   const dLat = lat2 - lat1;
   const dLng = lng2 - lng1;
   const dist = Math.hypot(dLat, dLng);
-  const curveHeight = Math.min(dist * 0.16, 10);
+  const curveHeight = Math.min(Math.max(dist * 0.16, 2.5), 11);
 
-  // Perpendicular normal for graceful arc
+  // Perpendicular offset (outbound vs return naturally curve on opposite sides)
   const midLat = (lat1 + lat2) / 2 + (dLng >= 0 ? curveHeight * 0.55 : -curveHeight * 0.55);
   const midLng = (lng1 + lng2) / 2;
 
@@ -114,13 +115,19 @@ export class MapView {
   }
 
   public fitTripBounds(): void {
-    const pts: L.LatLngExpression[] = this.data.locations.map((l) => l.coords);
+    const pts: L.LatLngExpression[] = [
+      ...this.data.locations.map((l) => normalizeCoord(l.coords)),
+      ...this.data.flights.flatMap((f) => [
+        normalizeCoord(f.origin.coords),
+        normalizeCoord(f.destination.coords)
+      ])
+    ];
     if (pts.length === 0) {
       this.map.setView([-36.85, 174.76], 5);
       return;
     }
     const bounds = L.latLngBounds(pts);
-    this.map.fitBounds(bounds.pad(0.22), { maxZoom: 10, animate: true });
+    this.map.fitBounds(bounds.pad(0.16), { maxZoom: 10, animate: true });
   }
 
   public focusSelection(kind: SequenceNode['kind'], id: string): void {
@@ -131,7 +138,9 @@ export class MapView {
     if (kind === 'location') {
       const loc = this.data.locationMap.get(id);
       if (loc) {
-        this.map.flyTo(loc.coords, Math.max(this.map.getZoom(), 9), { duration: 0.7 });
+        this.map.flyTo(normalizeCoord(loc.coords), Math.max(this.map.getZoom(), 8), {
+          duration: 0.7
+        });
       }
     } else if (kind === 'flight') {
       const flight = this.data.flightMap.get(id);
@@ -148,7 +157,8 @@ export class MapView {
     } else if (kind === 'transit') {
       const leg = this.data.transitMap.get(id);
       if (leg && leg.routeCoords.length > 0) {
-        L.polyline(leg.routeCoords, {
+        const normRoute = leg.routeCoords.map(normalizeCoord);
+        L.polyline(normRoute, {
           color: '#C85A32',
           weight: 5,
           opacity: 0.95
@@ -157,7 +167,7 @@ export class MapView {
         // Render intermediate bus stops as small numbered dots
         leg.stops.forEach((stop, idx) => {
           if (!stop.coords) return;
-          L.circleMarker(stop.coords, {
+          L.circleMarker(normalizeCoord(stop.coords), {
             radius: 6,
             fillColor: '#C85A32',
             color: '#FFFFFF',
@@ -173,7 +183,7 @@ export class MapView {
             .addTo(this.highlightLayer);
         });
 
-        this.map.fitBounds(L.latLngBounds(leg.routeCoords).pad(0.25), {
+        this.map.fitBounds(L.latLngBounds(normRoute).pad(0.25), {
           maxZoom: 10,
           animate: true
         });
@@ -196,6 +206,46 @@ export class MapView {
     this.data.flights.forEach((flight) => this.renderFlight(flight));
     this.data.transit.forEach((leg) => this.renderTransit(leg));
     this.data.locations.forEach((loc) => this.renderLocation(loc));
+    this.renderHomeAirports();
+  }
+
+  /**
+   * Renders anchor pins for home/origin airports (e.g., Orlando MCO)
+   * that are flight endpoints without a full destination entry.
+   */
+  private renderHomeAirports(): void {
+    const rendered = new Set<string>();
+    this.data.flights.forEach((flight) => {
+      const candidates = [
+        { endpoint: flight.origin, linkedLoc: flight.fromLocationId },
+        { endpoint: flight.destination, linkedLoc: flight.toLocationId }
+      ];
+      candidates.forEach(({ endpoint, linkedLoc }) => {
+        if (linkedLoc || rendered.has(endpoint.code)) return;
+        rendered.add(endpoint.code);
+
+        const html = `
+          <div class="trip-pin">
+            <div class="trip-pin-badge">
+              <span class="trip-pin-num">✈</span>
+              <span class="trip-pin-name">${escapeHtml(endpoint.city)} (${escapeHtml(endpoint.code)})</span>
+            </div>
+            <div class="trip-pin-dates">Home Airport</div>
+          </div>
+        `;
+
+        const icon = L.divIcon({
+          className: 'trip-pin-wrapper',
+          html,
+          iconSize: [148, 44],
+          iconAnchor: [74, 22]
+        });
+
+        const marker = L.marker(normalizeCoord(endpoint.coords), { icon, riseOnHover: true });
+        marker.on('click', () => this.onSelect({ kind: 'flight', id: flight.id }));
+        marker.addTo(this.locationLayer);
+      });
+    });
   }
 
   private renderFlight(flight: FlightItem): void {
@@ -239,15 +289,16 @@ export class MapView {
     const isBus = leg.type === 'tour_bus';
     const color = isBus ? '#C85A32' : '#2E7D5B';
     const icon = isBus ? '🚌' : leg.type === 'ferry' ? '⛴️' : '🚆';
+    const normCoords = leg.routeCoords.map(normalizeCoord);
 
-    const hitLine = L.polyline(leg.routeCoords, {
+    const hitLine = L.polyline(normCoords, {
       color,
       weight: 16,
       opacity: 0,
       interactive: true
     });
 
-    const visibleLine = L.polyline(leg.routeCoords, {
+    const visibleLine = L.polyline(normCoords, {
       color,
       weight: 3.5,
       opacity: 0.85,
@@ -302,7 +353,7 @@ export class MapView {
       iconAnchor: [70, 22]
     });
 
-    const marker = L.marker(loc.coords, { icon, riseOnHover: true });
+    const marker = L.marker(normalizeCoord(loc.coords), { icon, riseOnHover: true });
     marker.on('click', () => this.onSelect({ kind: 'location', id: loc.id }));
     marker.addTo(this.locationLayer);
     this.markerById.set(loc.id, marker);

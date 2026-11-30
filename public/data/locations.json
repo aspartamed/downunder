@@ -10,6 +10,11 @@
     "departureDate": "2027-06-10",
     "timezone": "America/Los_Angeles",
     "summary": "Outbound stopover in Los Angeles after flying from Orlando (MCO), resting before the overnight Air New Zealand flight across the Pacific.",
+    "hotel": {
+      "name": "TBD — Los Angeles Hotel Needed",
+      "address": "Los Angeles / LAX Area (1 night: Jun 9 – Jun 10)",
+      "notes": "ACTION ITEM: Book 1 night for 5 travelers (Jun 9–10) before the 10:10 PM NZ 5 flight on Jun 10."
+    },
     "laundry": {
       "status": "none",
       "details": "Start of trip — freshly packed."
