@@ -4803,3 +4803,78 @@ body.is-packing-mode .top-nav {
     font-size: 1.4rem;
   }
 }
+
+/* Multi-Item Packing Controls (- / + stepper, Pack All, Qty Input) */
+.drop-col-title-row,
+.drop-col-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.inline-qty-input {
+  width: 42px;
+  padding: 0.2rem 0.25rem;
+  font-size: 0.72rem;
+  text-align: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+}
+
+.tile-qty-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22rem;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 2px;
+}
+
+.tile-qty-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  border-radius: var(--radius-sm);
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.tile-qty-btn:hover {
+  border-color: var(--accent-teal);
+  color: var(--accent-teal);
+}
+
+.tile-qty-btn.is-plus {
+  background: var(--accent-teal-soft);
+  border-color: var(--accent-teal);
+  color: var(--accent-teal);
+}
+
+.tile-qty-btn.is-plus:hover {
+  background: var(--accent-teal);
+  color: #ffffff;
+}
+
+.tile-qty-btn.is-all {
+  background: var(--accent-good-soft);
+  border-color: var(--accent-good);
+  color: var(--accent-good);
+}
+
+.tile-qty-btn.is-all:hover {
+  background: var(--accent-good);
+  color: #ffffff;
+}

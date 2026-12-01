@@ -788,6 +788,7 @@ export class PackingSimulatorView {
                 .map(
                   (v) =>
                     `<button
+                      type="button"
                       class="color-swatch-dot ${v.id === activeItem.id ? 'is-selected' : ''}"
                       style="background: ${escapeHtml(v.color)}"
                       data-pick-variant="${escapeHtml(stackId)}|${escapeHtml(v.id)}"
@@ -797,6 +798,21 @@ export class PackingSimulatorView {
                 .join('')}
             </div>`
           : '';
+
+      const controlsHtml = inSuitcase
+        ? `<div class="tile-qty-bar">
+            <button type="button" class="tile-qty-btn" data-unpack-one="${escapeHtml(activeItem.id)}" title="Unpack 1">−</button>
+            <span class="mono-text tiny-text" title="Used ${totalUses}x">${stack.items.length}</span>
+            <button type="button" class="tile-qty-btn is-plus" data-pack-more="${escapeHtml(stack.key)}|${escapeHtml(activeItem.id)}" title="Pack 1 more (from closet or add copy)">+</button>
+          </div>`
+        : `<div class="tile-qty-bar">
+            <button type="button" class="tile-qty-btn is-plus" data-pack-one="${escapeHtml(activeItem.id)}" title="Pack 1">+1</button>
+            ${
+              stack.items.length > 1
+                ? `<button type="button" class="tile-qty-btn is-all" data-pack-stack="${escapeHtml(stack.key)}" title="Pack all ${stack.items.length} ${escapeHtml(stack.title)}">All (${stack.items.length})</button>`
+                : ''
+            }
+          </div>`;
 
       return `
         <div
@@ -812,13 +828,15 @@ export class PackingSimulatorView {
           </div>
           <div class="tile-name">${escapeHtml(stack.items.length > 1 ? stack.title : activeItem.name)}</div>
           ${swatchesHtml}
-          <div class="tile-meta tiny-text muted-text">${inSuitcase ? `${totalUses}x` : 'Tap →'}</div>
+          ${controlsHtml}
         </div>
       `;
     };
 
-    const closetStacks = this.groupIntoStacks(closetItems.filter(filterFn));
-    const suitcaseStacks = this.groupIntoStacks(suitcaseItems.filter(filterFn));
+    const closetFiltered = closetItems.filter(filterFn);
+    const suitcaseFiltered = suitcaseItems.filter(filterFn);
+    const closetStacks = this.groupIntoStacks(closetFiltered);
+    const suitcaseStacks = this.groupIntoStacks(suitcaseFiltered);
 
     return `
       <div class="pack-cat-tabs compact">
@@ -831,28 +849,46 @@ export class PackingSimulatorView {
       <div class="pack-stage-grid side-by-side-always">
         <section class="drop-column closet-zone" data-drop-zone="closet">
           <div class="drop-col-head">
-            <h2>🏠 Closet (${closetItems.length})</h2>
+            <div class="drop-col-title-row">
+              <h2>🏠 Closet (${closetItems.length})</h2>
+              ${
+                closetFiltered.length > 0
+                  ? `<button type="button" class="btn btn-step btn-xs" id="pack-all-visible-btn" title="Move all ${closetFiltered.length} shown items to Suitcase">Pack All (${closetFiltered.length}) →</button>`
+                  : ''
+              }
+            </div>
             <form id="add-suitcase-item-form" class="inline-add-form">
               <input type="text" name="name" placeholder="+ Add..." required />
               <select name="category">
                 ${ADD_CATEGORIES.map((c) => `<option value="${c.id}">${c.icon}</option>`).join('')}
               </select>
+              <input type="number" name="qty" min="1" max="20" value="1" class="inline-qty-input" title="Quantity" />
               <input type="color" name="color" value="#2B507A" />
               <button type="submit" class="btn btn-primary btn-xs">+</button>
             </form>
           </div>
           <div class="visual-tile-grid clean-tiles">
-            ${closetStacks.length > 0 ? closetStacks.map((s) => renderStackTile(s, false)).join('') : '<div class="drop-empty-hint">Drag here to unpack</div>'}
+            ${closetStacks.length > 0 ? closetStacks.map((s) => renderStackTile(s, false)).join('') : '<div class="drop-empty-hint">All items packed! Use + on Suitcase tiles to add extra copies.</div>'}
           </div>
         </section>
 
         <section class="drop-column suitcase-zone" data-drop-zone="suitcase">
           <div class="drop-col-head">
-            <h2>🧳 Suitcase (${suitcaseItems.length})</h2>
-            <button class="btn btn-primary btn-xs" id="go-to-wizard-btn">Play Day 1 ▶</button>
+            <div class="drop-col-title-row">
+              <h2>🧳 Suitcase (${suitcaseItems.length})</h2>
+              ${
+                suitcaseFiltered.length > 0
+                  ? `<button type="button" class="btn btn-ghost btn-xs" id="unpack-all-visible-btn" title="Move all ${suitcaseFiltered.length} shown items back to Closet">← Unpack All</button>`
+                  : ''
+              }
+            </div>
+            <div class="drop-col-actions">
+              <button type="button" class="btn btn-step btn-xs" id="go-to-autosim-btn">🤖 Auto-Sim</button>
+              <button type="button" class="btn btn-primary btn-xs" id="go-to-wizard-btn">Play ▶</button>
+            </div>
           </div>
           <div class="visual-tile-grid clean-tiles">
-            ${suitcaseStacks.length > 0 ? suitcaseStacks.map((s) => renderStackTile(s, true)).join('') : '<div class="drop-empty-hint">Drop clothes here!</div>'}
+            ${suitcaseStacks.length > 0 ? suitcaseStacks.map((s) => renderStackTile(s, true)).join('') : '<div class="drop-empty-hint">Tap +1, All, or Pack All from Closet!</div>'}
           </div>
         </section>
       </div>
@@ -1644,6 +1680,12 @@ export class PackingSimulatorView {
       this.stage = 'wizard';
       this.render();
     });
+    this.container.querySelector('#go-to-autosim-btn')?.addEventListener('click', () => {
+      this.stopAutoSimTimer();
+      this.stage = 'autosim';
+      this.autoSimPhase = 'setup';
+      this.render();
+    });
 
     this.container.querySelectorAll<HTMLElement>('[data-zone-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1701,31 +1743,123 @@ export class PackingSimulatorView {
         const name = String(fd.get('name') || '').trim();
         const category = String(fd.get('category') || 'tops') as PackingCategory;
         const color = String(fd.get('color') || '#2B507A');
+        const qty = Math.max(1, Math.min(20, Number(fd.get('qty')) || 1));
         const noRewear = category === 'underwear' || category === 'socks';
         if (!name) return;
 
-        const id = `item-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-        this.state.items.push({
-          id,
-          name,
-          category,
-          shape: defaultShapeForCategory(category),
-          color,
-          maxWears: noRewear ? 1 : 3,
-          noRewear,
-          warmth: category === 'outerwear' ? 4 : category === 'thermals' ? 3 : category === 'tops' || category === 'bottoms' ? 2 : 0,
-          requiresSocks: category === 'footwear_gear',
-          tempHint: 'any',
-          packed: true
-        });
+        for (let k = 0; k < qty; k++) {
+          const id = `item-${Date.now()}-${k}-${Math.random().toString(36).slice(2, 6)}`;
+          this.state.items.push({
+            id,
+            name: qty > 1 ? `${name} #${k + 1}` : name,
+            category,
+            shape: defaultShapeForCategory(category),
+            color,
+            maxWears: noRewear ? 1 : 3,
+            noRewear,
+            warmth: category === 'outerwear' ? 4 : category === 'thermals' ? 3 : category === 'tops' || category === 'bottoms' ? 2 : 0,
+            requiresSocks: category === 'footwear_gear',
+            tempHint: 'any',
+            packed: true
+          });
+        }
         this.saveState();
         this.render();
       });
 
+    // Bulk Pack All / Unpack All visible in current zone tab
+    this.container.querySelector('#pack-all-visible-btn')?.addEventListener('click', () => {
+      this.state.items.forEach((item) => {
+        if (item.packed === false && (this.zoneFilter === 'all' || itemBodyZone(item) === this.zoneFilter)) {
+          item.packed = true;
+        }
+      });
+      this.saveState();
+      this.render();
+    });
+
+    this.container.querySelector('#unpack-all-visible-btn')?.addEventListener('click', () => {
+      this.state.items.forEach((item) => {
+        if (item.packed !== false && (this.zoneFilter === 'all' || itemBodyZone(item) === this.zoneFilter)) {
+          item.packed = false;
+        }
+      });
+      this.saveState();
+      this.render();
+    });
+
+    // Pack 1 / Pack entire stack from Closet
+    this.container.querySelectorAll<HTMLElement>('[data-pack-one]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const item = this.state.items.find((i) => i.id === btn.dataset.packOne);
+        if (!item) return;
+        item.packed = true;
+        this.saveState();
+        this.render();
+      });
+    });
+
+    this.container.querySelectorAll<HTMLElement>('[data-pack-stack]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const stackKey = btn.dataset.packStack!;
+        this.state.items.forEach((item) => {
+          if (item.packed === false && stackGroupMeta(item).key === stackKey) {
+            item.packed = true;
+          }
+        });
+        this.saveState();
+        this.render();
+      });
+    });
+
+    // Unpack 1 from Suitcase
+    this.container.querySelectorAll<HTMLElement>('[data-unpack-one]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const item = this.state.items.find((i) => i.id === btn.dataset.unpackOne);
+        if (!item) return;
+        item.packed = false;
+        this.saveState();
+        this.render();
+      });
+    });
+
+    // Pack 1 more into Suitcase (pulls from Closet if available, or clones a fresh copy)
+    const CLONE_PALETTE = ['#264653', '#2A9D8F', '#457B9D', '#588157', '#6B7280', '#7F2A3C', '#C85A32', '#374151', '#1D3557', '#4A5568'];
+    this.container.querySelectorAll<HTMLElement>('[data-pack-more]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const [stackKey, templateId] = btn.dataset.packMore!.split('|');
+        const fromCloset = this.state.items.find(
+          (i) => i.packed === false && stackGroupMeta(i).key === stackKey
+        );
+        if (fromCloset) {
+          fromCloset.packed = true;
+        } else {
+          const tpl = this.state.items.find((i) => i.id === templateId);
+          if (!tpl) return;
+          const sameCount = this.state.items.filter((i) => stackGroupMeta(i).key === stackKey).length;
+          const nextColor = CLONE_PALETTE[sameCount % CLONE_PALETTE.length];
+          const meta = stackGroupMeta(tpl);
+          this.state.items.push({
+            ...tpl,
+            id: `${tpl.shape}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+            name: `${meta.title} #${sameCount + 1}`,
+            color: nextColor,
+            packed: true
+          });
+        }
+        this.saveState();
+        this.render();
+      });
+    });
+
     // Tap tile to pack/unpack in Stage 1
     this.container.querySelectorAll<HTMLElement>('[data-move-item]').forEach((tile) => {
       tile.addEventListener('click', (e) => {
-        if ((e.target as HTMLElement).closest('[data-pick-variant]')) return;
+        if ((e.target as HTMLElement).closest('[data-pick-variant], .tile-qty-bar')) return;
         const item = this.state.items.find((i) => i.id === tile.dataset.moveItem);
         if (!item) return;
         item.packed = item.packed === false ? true : false;
