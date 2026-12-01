@@ -253,3 +253,34 @@ export interface UserSettings {
   flightApiProvider: 'none' | 'aerodatabox' | 'airlabs';
   flightApiKey: string;
 }
+
+export type PackingCategory =
+  | 'tops'
+  | 'bottoms'
+  | 'outerwear'
+  | 'sleepwear'
+  | 'swim_active'
+  | 'underwear_socks'
+  | 'footwear_gear';
+
+export interface PackingItem {
+  id: string;
+  name: string;
+  category: PackingCategory;
+  maxWears: number;
+  tempHint?: 'warm' | 'cool' | 'cold' | 'any';
+}
+
+export interface DayOutfitPlan {
+  daytime: string[];
+  change: string[];
+  sleep: string[];
+  washToday: boolean;
+  changeReason?: string;
+}
+
+export interface PackingState {
+  items: PackingItem[];
+  days: Record<string, DayOutfitPlan>;
+}
+

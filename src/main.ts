@@ -1,6 +1,7 @@
 import './styles.css';
 import { MapView } from './components/MapView';
 import { MealsCalendarView } from './components/MealsCalendarView';
+import { PackingSimulatorView } from './components/PackingSimulatorView';
 import { SettingsModal } from './components/SettingsModal';
 import { SideDrawer } from './components/SideDrawer';
 import { TimelineView } from './components/TimelineView';
@@ -10,7 +11,7 @@ import { clearAppCaches, loadSettings, saveSettings } from './services/settingsS
 import type { LoadedTripData, SequenceNode, UserSettings } from './types';
 import { escapeHtml } from './utils/formatters';
 
-type ActiveMode = 'map' | 'timeline' | 'weather' | 'meals';
+type ActiveMode = 'map' | 'timeline' | 'weather' | 'meals' | 'packing';
 
 class DownUnderApp {
   private root: HTMLElement;
@@ -23,6 +24,7 @@ class DownUnderApp {
   private timelineView!: TimelineView;
   private weatherCalendarView!: WeatherCalendarView;
   private mealsCalendarView!: MealsCalendarView;
+  private packingSimulatorView!: PackingSimulatorView;
   private settingsModal!: SettingsModal;
 
   constructor(root: HTMLElement) {
@@ -85,6 +87,7 @@ class DownUnderApp {
             <button class="mode-btn" id="nav-timeline-btn" data-mode="timeline">Timeline</button>
             <button class="mode-btn" id="nav-weather-btn" data-mode="weather">☀️ Weather</button>
             <button class="mode-btn" id="nav-meals-btn" data-mode="meals">🍽️ Meals</button>
+            <button class="mode-btn" id="nav-packing-btn" data-mode="packing">🧳 Packing</button>
             <button class="mode-btn" id="nav-laundry-btn" data-mode="laundry">🧺 Laundry</button>
           </nav>
 
@@ -124,6 +127,7 @@ class DownUnderApp {
           <section class="timeline-workspace" id="timeline-workspace" aria-label="Full-screen trip itinerary"></section>
           <section class="weather-workspace" id="weather-workspace" aria-label="Weather and packing calendar"></section>
           <section class="meals-workspace" id="meals-workspace" aria-label="Meals, tours, and dining calendar"></section>
+          <section class="packing-workspace" id="packing-workspace" aria-label="Suitcase packing and laundry simulator"></section>
         </main>
       </div>
     `;
@@ -135,6 +139,7 @@ class DownUnderApp {
     const timelineEl = this.root.querySelector<HTMLElement>('#timeline-workspace')!;
     const weatherEl = this.root.querySelector<HTMLElement>('#weather-workspace')!;
     const mealsEl = this.root.querySelector<HTMLElement>('#meals-workspace')!;
+    const packingEl = this.root.querySelector<HTMLElement>('#packing-workspace')!;
 
     this.mapView = new MapView(mapCanvas, this.data, this.settings.theme, (selection) => {
       this.selectOnMap(selection.kind, selection.id, true);
@@ -187,6 +192,8 @@ class DownUnderApp {
     });
     this.mealsCalendarView.render();
 
+    this.packingSimulatorView = new PackingSimulatorView(packingEl, this.data, this.settings);
+
     this.settingsModal = new SettingsModal({
       onSave: (updated) => {
         this.settings = updated;
@@ -196,6 +203,7 @@ class DownUnderApp {
         this.drawer.updateSettings(updated);
         this.timelineView.updateSettings(updated);
         this.weatherCalendarView.updateSettings(updated);
+        this.packingSimulatorView.updateSettings(updated);
         const themeBtn = this.root.querySelector('#theme-toggle-btn');
         if (themeBtn) themeBtn.textContent = updated.theme === 'dark' ? '☀️' : '🌙';
       },
@@ -223,6 +231,10 @@ class DownUnderApp {
 
     this.root.querySelector('#nav-meals-btn')?.addEventListener('click', () => {
       this.switchMode('meals', true);
+    });
+
+    this.root.querySelector('#nav-packing-btn')?.addEventListener('click', () => {
+      this.switchMode('packing', true);
     });
 
     this.root.querySelector('#nav-laundry-btn')?.addEventListener('click', () => {
@@ -272,13 +284,16 @@ class DownUnderApp {
     });
   }
 
-  private updateNavActive(which: 'map' | 'timeline' | 'weather' | 'meals' | 'laundry'): void {
+  private updateNavActive(
+    which: 'map' | 'timeline' | 'weather' | 'meals' | 'packing' | 'laundry'
+  ): void {
     this.root.querySelector('#nav-map-btn')?.classList.toggle('is-active', which === 'map');
     this.root
       .querySelector('#nav-timeline-btn')
       ?.classList.toggle('is-active', which === 'timeline');
     this.root.querySelector('#nav-weather-btn')?.classList.toggle('is-active', which === 'weather');
     this.root.querySelector('#nav-meals-btn')?.classList.toggle('is-active', which === 'meals');
+    this.root.querySelector('#nav-packing-btn')?.classList.toggle('is-active', which === 'packing');
     this.root.querySelector('#nav-laundry-btn')?.classList.toggle('is-active', which === 'laundry');
   }
 
@@ -288,16 +303,21 @@ class DownUnderApp {
     const tlWs = this.root.querySelector('#timeline-workspace')!;
     const wxWs = this.root.querySelector('#weather-workspace')!;
     const mealsWs = this.root.querySelector('#meals-workspace')!;
+    const packWs = this.root.querySelector('#packing-workspace')!;
 
     mapWs.classList.toggle('is-active', mode === 'map');
     tlWs.classList.toggle('is-active', mode === 'timeline');
     wxWs.classList.toggle('is-active', mode === 'weather');
     mealsWs.classList.toggle('is-active', mode === 'meals');
+    packWs.classList.toggle('is-active', mode === 'packing');
     this.updateNavActive(mode);
 
     if (mode === 'map') {
       this.mapView.invalidateSize();
+    } else if (mode === 'packing') {
+      this.packingSimulatorView.init();
     }
+
     if (updateHash) {
       const targetHash =
         mode === 'map'
@@ -306,7 +326,9 @@ class DownUnderApp {
             ? '#/weather'
             : mode === 'meals'
               ? '#/meals'
-              : '#/timeline';
+              : mode === 'packing'
+                ? '#/packing'
+                : '#/timeline';
       history.replaceState(null, '', targetHash);
     }
   }
@@ -324,6 +346,10 @@ class DownUnderApp {
 
   private handleHashRoute(): void {
     const hash = window.location.hash || '#/map';
+    if (hash.startsWith('#/packing')) {
+      this.switchMode('packing', false);
+      return;
+    }
     if (hash.startsWith('#/meals')) {
       this.switchMode('meals', false);
       return;

@@ -1,0 +1,33 @@
+{
+  "items": [
+    { "id": "top-tee-1", "name": "Short-Sleeve Tee #1", "category": "tops", "maxWears": 1, "tempHint": "warm" },
+    { "id": "top-tee-2", "name": "Short-Sleeve Tee #2", "category": "tops", "maxWears": 1, "tempHint": "warm" },
+    { "id": "top-tee-3", "name": "Short-Sleeve Tee #3", "category": "tops", "maxWears": 1, "tempHint": "warm" },
+    { "id": "top-merino-1", "name": "Merino Long-Sleeve #1", "category": "tops", "maxWears": 3, "tempHint": "cool" },
+    { "id": "top-merino-2", "name": "Merino Long-Sleeve #2", "category": "tops", "maxWears": 3, "tempHint": "cool" },
+    { "id": "top-merino-3", "name": "Merino Long-Sleeve #3", "category": "tops", "maxWears": 3, "tempHint": "cold" },
+    { "id": "top-nice-1", "name": "Smart Casual Shirt (Dinners)", "category": "tops", "maxWears": 2, "tempHint": "any" },
+    { "id": "bot-pants-1", "name": "Travel Pants #1", "category": "bottoms", "maxWears": 3, "tempHint": "any" },
+    { "id": "bot-pants-2", "name": "Travel Pants #2", "category": "bottoms", "maxWears": 3, "tempHint": "any" },
+    { "id": "bot-warm-1", "name": "Warm / Lined Pants (NZ Winter)", "category": "bottoms", "maxWears": 4, "tempHint": "cold" },
+    { "id": "bot-shorts-1", "name": "Shorts #1 (LA / Cairns)", "category": "bottoms", "maxWears": 2, "tempHint": "warm" },
+    { "id": "bot-shorts-2", "name": "Shorts #2 (Cairns)", "category": "bottoms", "maxWears": 2, "tempHint": "warm" },
+    { "id": "out-fleece", "name": "Midlayer Fleece / Sweater", "category": "outerwear", "maxWears": 5, "tempHint": "cool" },
+    { "id": "out-puffer", "name": "Packable Down Jacket", "category": "outerwear", "maxWears": 10, "tempHint": "cold" },
+    { "id": "out-rain", "name": "Waterproof Rain Shell", "category": "outerwear", "maxWears": 20, "tempHint": "any" },
+    { "id": "sleep-1", "name": "Sleepwear Set #1", "category": "sleepwear", "maxWears": 4, "tempHint": "any" },
+    { "id": "sleep-2", "name": "Sleepwear Set #2", "category": "sleepwear", "maxWears": 4, "tempHint": "any" },
+    { "id": "swim-1", "name": "Swimsuit + Quick-Dry Towel", "category": "swim_active", "maxWears": 2, "tempHint": "warm" },
+    { "id": "und-1", "name": "Underwear & Socks Pack (7 Days)", "category": "underwear_socks", "maxWears": 7, "tempHint": "any" },
+    { "id": "gear-shoes", "name": "Sturdy Walking / Rubber-Sole Shoes", "category": "footwear_gear", "maxWears": 30, "tempHint": "any" },
+    { "id": "gear-warm-hat", "name": "Beanie & Gloves (Alpine / Desert)", "category": "footwear_gear", "maxWears": 15, "tempHint": "cold" },
+    { "id": "gear-sun-hat", "name": "Sun Hat & Sunglasses", "category": "footwear_gear", "maxWears": 30, "tempHint": "warm" }
+  ],
+  "changeDayHints": {
+    "2027-06-15": "Thermal Park tracks → Te Pā Tū Evening Feast",
+    "2027-06-22": "Sydney BridgeClimb → Evening Dinner",
+    "2027-06-25": "Great Barrier Reef Swimming → Cairns Dinner",
+    "2027-06-27": "Cairns Warm Flight → Uluru Field of Light Desert Night",
+    "2027-06-28": "Uluru Sunrise & Kata Tjuta Dust → Wintjiri Wiru Dinner"
+  }
+}
