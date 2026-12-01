@@ -103,3 +103,29 @@ export function laundryAvailabilityLabel(status: string): string {
       return 'Laundry Unconfirmed';
   }
 }
+
+export type TempBandId = 'warm' | 'cool' | 'cooler' | 'cold';
+
+export interface TempBandInfo {
+  id: TempBandId;
+  label: string;
+  rangeF: string;
+  rangeC: string;
+  icon: string;
+}
+
+export const TEMP_BANDS: TempBandInfo[] = [
+  { id: 'warm', label: 'Warm', rangeF: '70°F+', rangeC: '21°C+', icon: '☀️' },
+  { id: 'cool', label: 'Cool', rangeF: '60s °F', rangeC: '16–20°C', icon: '🌤️' },
+  { id: 'cooler', label: 'Cooler', rangeF: '50s °F', rangeC: '10–15°C', icon: '🧥' },
+  { id: 'cold', label: 'Cold', rangeF: '30s–40s °F', rangeC: '<10°C', icon: '❄️' }
+];
+
+export function classifyTempBand(tempMaxC: number): TempBandInfo {
+  const tempF = (tempMaxC * 9) / 5 + 32;
+  if (tempF >= 70) return TEMP_BANDS[0];
+  if (tempF >= 60) return TEMP_BANDS[1];
+  if (tempF >= 50) return TEMP_BANDS[2];
+  return TEMP_BANDS[3];
+}
+

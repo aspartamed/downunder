@@ -2098,3 +2098,141 @@ body {
 .dining-ext-link:hover {
   text-decoration: underline;
 }
+
+/* Temperature Band Summary & Pills */
+.is-hidden {
+  display: none !important;
+}
+
+.temp-band-summary {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.temp-band-summary-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.temp-band-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.temp-band-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  padding: 0.58rem 0.72rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.temp-band-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.temp-band-card.is-active {
+  box-shadow: 0 0 0 2px var(--accent-teal);
+}
+
+.temp-band-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.temp-band-icon {
+  font-size: 1.05rem;
+}
+
+.temp-band-count {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.temp-band-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.temp-band-range {
+  font-size: 0.72rem;
+  color: var(--ink-secondary);
+}
+
+.cal-temp-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.temp-band-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.band-warm {
+  background: var(--accent-bus-soft);
+  color: var(--accent-bus);
+  border-color: rgba(200, 90, 50, 0.25);
+}
+
+.band-cool {
+  background: var(--accent-good-soft);
+  color: var(--accent-good);
+  border-color: rgba(37, 112, 80, 0.25);
+}
+
+.band-cooler {
+  background: var(--accent-teal-soft);
+  color: var(--accent-teal);
+  border-color: rgba(15, 107, 117, 0.25);
+}
+
+.band-cold {
+  background: rgba(59, 108, 168, 0.14);
+  color: #2c5b94;
+  border-color: rgba(59, 108, 168, 0.3);
+}
+
+[data-theme='dark'] .band-cold {
+  background: rgba(110, 168, 235, 0.18);
+  color: #8cc0f8;
+}
+
+.cal-cell.is-band-dimmed {
+  opacity: 0.3;
+  transition: opacity 0.18s ease;
+}
+
+@media (max-width: 720px) {
+  .temp-band-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

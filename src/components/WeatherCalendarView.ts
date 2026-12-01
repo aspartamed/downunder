@@ -1,6 +1,7 @@
 import type { DayPlan, LoadedTripData, SequenceNode, UserSettings } from '../types';
 import { fetchLocationWeather } from '../services/weatherService';
 import {
+  classifyTempBand,
   describeWmoCode,
   escapeHtml,
   formatDateRange,
@@ -8,7 +9,9 @@ import {
   formatDayOfWeek,
   formatIsoTime,
   formatTemp,
-  parseLocalDate
+  parseLocalDate,
+  TEMP_BANDS,
+  type TempBandId
 } from '../utils/formatters';
 
 export interface WeatherCalendarCallbacks {
@@ -29,6 +32,7 @@ export class WeatherCalendarView {
   private settings: UserSettings;
   private callbacks: WeatherCalendarCallbacks;
   private renderToken = 0;
+  private activeBandFilter: TempBandId | null = null;
 
   constructor(
     container: HTMLElement,
@@ -55,7 +59,6 @@ export class WeatherCalendarView {
       return day.dayStartTime;
     }
 
-    // Automatic fallback from flights, transit, or activities if not explicitly set
     const starts: string[] = [];
     const ends: string[] = [];
 
@@ -93,7 +96,6 @@ export class WeatherCalendarView {
     const startDt = parseLocalDate(this.data.meta.startDate);
     const endDt = parseLocalDate(this.data.meta.endDate);
 
-    // Pad calendar grid to full Sun–Sat weeks
     const gridStart = new Date(startDt);
     gridStart.setDate(gridStart.getDate() - gridStart.getDay());
 
@@ -111,7 +113,6 @@ export class WeatherCalendarView {
       if (dayPlan) {
         cells.push(this.renderTripDayCell(dayPlan));
       } else if (inTripRange) {
-        // Date Line transit day (e.g. June 11 between LAX & Auckland)
         cells.push(`
           <article class="cal-cell cal-cell-transit">
             <div class="cal-cell-top">
@@ -137,6 +138,24 @@ export class WeatherCalendarView {
     }
 
     const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const unit = this.settings.tempUnit;
+
+    const bandCardsHtml = TEMP_BANDS.map(
+      (b) => `
+      <button
+        class="temp-band-card band-${b.id} ${this.activeBandFilter === b.id ? 'is-active' : ''}"
+        data-band-filter="${b.id}"
+        title="Click to highlight ${b.label} days (${unit === 'F' ? b.rangeF : b.rangeC})"
+      >
+        <div class="temp-band-top">
+          <span class="temp-band-icon">${b.icon}</span>
+          <span class="temp-band-count mono-text" data-band-count="${b.id}">—</span>
+        </div>
+        <div class="temp-band-label">${b.label}</div>
+        <div class="temp-band-range mono-text">${unit === 'F' ? b.rangeF : b.rangeC}</div>
+      </button>
+    `
+    ).join('');
 
     this.container.innerHTML = `
       <div class="cal-shell">
@@ -157,6 +176,18 @@ export class WeatherCalendarView {
             <span class="meta-pill pill-laundry">🧺 Laundry Day</span>
           </div>
         </header>
+
+        <section class="temp-band-summary" aria-label="Weather day counts by temperature range">
+          <div class="temp-band-summary-head">
+            <span class="cal-gear-heading">Packing Breakdown (Days by Daytime High — Click to Highlight)</span>
+            <button class="text-action-btn tiny-text ${this.activeBandFilter ? '' : 'is-hidden'}" id="clear-band-filter-btn">
+              Show All Days
+            </button>
+          </div>
+          <div class="temp-band-grid">
+            ${bandCardsHtml}
+          </div>
+        </section>
 
         <div class="cal-weekdays" aria-hidden="true">
           ${weekdays.map((w) => `<div class="cal-weekday-head">${w}</div>`).join('')}
@@ -179,7 +210,7 @@ export class WeatherCalendarView {
     const gear = day.clothingRequirements ?? [];
 
     return `
-      <article class="cal-cell cal-cell-trip ${laundry?.isLaundryDay ? 'is-laundry-day' : ''}">
+      <article class="cal-cell cal-cell-trip ${laundry?.isLaundryDay ? 'is-laundry-day' : ''}" data-cal-day-card="${escapeHtml(day.date)}">
         <div class="cal-cell-top">
           <div class="cal-date-group">
             <span class="cal-date-label mono-text">${escapeHtml(formatDateShort(day.date))}</span>
@@ -228,7 +259,34 @@ export class WeatherCalendarView {
     `;
   }
 
+  private applyBandHighlight(): void {
+    this.container.querySelectorAll<HTMLElement>('[data-band-filter]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.bandFilter === this.activeBandFilter);
+    });
+    const clearBtn = this.container.querySelector('#clear-band-filter-btn');
+    clearBtn?.classList.toggle('is-hidden', !this.activeBandFilter);
+
+    this.container.querySelectorAll<HTMLElement>('[data-cal-day-card]').forEach((card) => {
+      const band = card.dataset.tempBand;
+      const dimmed = Boolean(this.activeBandFilter && band && band !== this.activeBandFilter);
+      card.classList.toggle('is-band-dimmed', dimmed);
+    });
+  }
+
   private bindEvents(): void {
+    this.container.querySelectorAll<HTMLElement>('[data-band-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const clicked = btn.dataset.bandFilter as TempBandId;
+        this.activeBandFilter = this.activeBandFilter === clicked ? null : clicked;
+        this.applyBandHighlight();
+      });
+    });
+
+    this.container.querySelector('#clear-band-filter-btn')?.addEventListener('click', () => {
+      this.activeBandFilter = null;
+      this.applyBandHighlight();
+    });
+
     this.container.querySelectorAll<HTMLElement>('[data-cal-map-loc]').forEach((btn) => {
       btn.addEventListener('click', () => {
         this.callbacks.onShowLocationOnMap({ kind: 'location', id: btn.dataset.calMapLoc! });
@@ -244,8 +302,13 @@ export class WeatherCalendarView {
 
   private async hydrateCalendarWeather(token: number): Promise<void> {
     const unit = this.settings.tempUnit;
+    const bandCounts: Record<TempBandId, number> = {
+      warm: 0,
+      cool: 0,
+      cooler: 0,
+      cold: 0
+    };
 
-    // Group primary dates per location
     const datesByLoc = new Map<string, string[]>();
     this.data.days.forEach((d) => {
       const arr = datesByLoc.get(d.locationId) ?? [];
@@ -267,6 +330,7 @@ export class WeatherCalendarView {
 
         dates.forEach((date) => {
           const box = this.container.querySelector(`[data-cal-weather="${loc.id}|${date}"]`);
+          const card = this.container.querySelector<HTMLElement>(`[data-cal-day-card="${date}"]`);
           if (!box) return;
 
           const fc = forecastByDate.get(date);
@@ -275,6 +339,12 @@ export class WeatherCalendarView {
           if (!w) {
             box.innerHTML = `<span class="tiny-text muted-text">Weather unavailable offline</span>`;
             return;
+          }
+
+          const band = classifyTempBand(w.tempMaxC);
+          bandCounts[band.id] += 1;
+          if (card) {
+            card.dataset.tempBand = band.id;
           }
 
           const wmo = describeWmoCode(w.weatherCode);
@@ -297,7 +367,10 @@ export class WeatherCalendarView {
             <div class="cal-weather-main">
               <span class="cal-weather-icon" title="${escapeHtml(wmo.label)}">${wmo.icon}</span>
               <div class="cal-weather-temps">
-                <span class="mono-text"><strong>${formatTemp(w.tempMaxC, unit)}</strong> / ${formatTemp(w.tempMinC, unit)}</span>
+                <div class="cal-temp-line">
+                  <span class="mono-text"><strong>${formatTemp(w.tempMaxC, unit)}</strong> / ${formatTemp(w.tempMinC, unit)}</span>
+                  <span class="temp-band-pill band-${band.id}">${band.label}</span>
+                </div>
                 <span class="cal-weather-meta">
                   ${fc ? '<span class="forecast-tag">Forecast</span>' : 'Typical'}
                   ${precipText ? ` · ${precipText}` : ''}
@@ -309,5 +382,18 @@ export class WeatherCalendarView {
         });
       })
     );
+
+    if (token !== this.renderToken) return;
+
+    // Update top temperature-band summary counts
+    TEMP_BANDS.forEach((b) => {
+      const el = this.container.querySelector(`[data-band-count="${b.id}"]`);
+      if (el) {
+        const count = bandCounts[b.id];
+        el.textContent = `${count} ${count === 1 ? 'day' : 'days'}`;
+      }
+    });
+
+    this.applyBandHighlight();
   }
 }
