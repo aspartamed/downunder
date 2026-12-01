@@ -18,7 +18,7 @@ import {
   type TempBandId,
   type TempBandInfo
 } from '../utils/formatters';
-import { renderCharacterDoll, renderGarmentIcon } from './CharacterSvg';
+import { renderCharacterDoll, renderGarmentIcon, type CharacterMood } from './CharacterSvg';
 
 const STORAGE_KEY = 'downunder_packing_state_v4';
 
@@ -182,6 +182,8 @@ export class PackingSimulatorView {
   private selectedVariantByStack = new Map<string, string>();
   private logTab: 'days' | 'items' = 'days';
   private toastMessage: string | null = null;
+  private lastEquippedItemId: string | null = null;
+  private removingAnim = false;
   private initialized = false;
   private onExitToTrip?: () => void;
 
@@ -333,10 +335,11 @@ export class PackingSimulatorView {
   ): {
     warmthScore: number;
     targetWarmth: number;
-    warnings: string[];
-    slots: { icon: string; label: string; ok: boolean; required: boolean }[];
+    mood: CharacterMood;
+    warnings: { text: string; zone: BodyZoneTab }[];
+    slots: { icon: string; label: string; ok: boolean; required: boolean; zone: BodyZoneTab }[];
   } {
-    const warnings: string[] = [];
+    const warnings: { text: string; zone: BodyZoneTab }[] = [];
     const hasUnderwear = wornItems.some((i) => i.category === 'underwear');
     const hasTop = wornItems.some((i) => i.category === 'tops' || i.shape === 'thermal_top');
     const hasBottom = wornItems.some(
@@ -349,25 +352,28 @@ export class PackingSimulatorView {
 
     if (mode === 'sleep') {
       const hasSleepBottom = wornItems.some((i) => i.category === 'sleepwear' || i.shape === 'shorts');
-      const hasSleepTop = wornItems.some((i) => i.shape === 'tee' || i.shape === 'thermal_top' || i.shape === 'longsleeve');
-      if (!hasSleepTop) warnings.push('👕 Pick a T-shirt to sleep in');
-      if (!hasSleepBottom) warnings.push('🌙 Pick Sleep Pants');
+      const hasSleepTop = wornItems.some(
+        (i) => i.shape === 'tee' || i.shape === 'thermal_top' || i.shape === 'longsleeve'
+      );
+      if (!hasSleepTop) warnings.push({ text: '👕 Pick a T-shirt to sleep in', zone: 'top' });
+      if (!hasSleepBottom) warnings.push({ text: '🌙 Pick Sleep Pants', zone: 'legs' });
       return {
         warmthScore,
         targetWarmth: 3,
+        mood: warnings.length > 0 ? 'frown' : 'happy',
         warnings,
         slots: [
-          { icon: '👕', label: 'Tee', ok: hasSleepTop, required: true },
-          { icon: '🌙', label: 'PJs', ok: hasSleepBottom, required: true }
+          { icon: '👕', label: 'Tee', ok: hasSleepTop, required: true, zone: 'top' },
+          { icon: '🌙', label: 'PJs', ok: hasSleepBottom, required: true, zone: 'legs' }
         ]
       };
     }
 
-    if (!hasUnderwear) warnings.push('🩲 Add Underwear');
-    if (!hasTop) warnings.push('👕 Add a Shirt');
-    if (!hasBottom) warnings.push('👖 Add Pants or Shorts');
-    if (!shoes) warnings.push('🥾 Add Shoes');
-    if (needsSocks && !hasSocks) warnings.push('🧦 These shoes need Socks');
+    if (!hasUnderwear) warnings.push({ text: '🩲 Pick Underwear', zone: 'base' });
+    if (!hasTop) warnings.push({ text: '👕 Pick a Shirt', zone: 'top' });
+    if (!hasBottom) warnings.push({ text: '👖 Pick Pants or Shorts', zone: 'legs' });
+    if (!shoes) warnings.push({ text: '🥾 Pick Shoes', zone: 'gear' });
+    if (needsSocks && !hasSocks) warnings.push({ text: '🧦 Pick Socks for these shoes', zone: 'base' });
 
     let targetWarmth = 4;
     if (weatherBandId === 'warm') targetWarmth = 2;
@@ -375,13 +381,17 @@ export class PackingSimulatorView {
     else if (weatherBandId === 'cooler') targetWarmth = 6;
     else if (weatherBandId === 'cold') targetWarmth = 9;
 
+    let tempMood: 'cold' | 'hot' | null = null;
     if (hasTop && hasBottom) {
       if (weatherBandId === 'cold' && warmthScore < 8) {
-        warnings.push('🥶 Too cold! Add Puffer, Fleece, or Thermals');
+        tempMood = 'cold';
+        warnings.push({ text: '🥶 Too cold! Add Puffer, Fleece, or Thermals', zone: 'top' });
       } else if (weatherBandId === 'cooler' && warmthScore < 5) {
-        warnings.push('🌬️ Chilly! Add Long-Sleeve or Jacket');
+        tempMood = 'cold';
+        warnings.push({ text: '🌬️ Chilly! Add Long-Sleeve or Jacket', zone: 'top' });
       } else if (weatherBandId === 'warm' && warmthScore >= 6) {
-        warnings.push('🥵 Too warm for Puffer/Thermals');
+        tempMood = 'hot';
+        warnings.push({ text: '🥵 Too hot! Swap to Tee & Shorts', zone: 'top' });
       }
     }
 
@@ -390,25 +400,63 @@ export class PackingSimulatorView {
       const hasRainJacket = wornItems.some((i) => i.waterproof && i.category === 'outerwear');
       const hasSwim = wornItems.some((i) => i.category === 'swim_active');
       if (gearText.includes('waterproof') && !hasRainJacket) {
-        warnings.push('🌧️ Rain Jacket recommended today');
+        warnings.push({ text: '🌧️ Add Rain Jacket for today\'s tour', zone: 'top' });
       }
       if (gearText.includes('swim') && !hasSwim) {
-        warnings.push('🏊 Swim day — wear Swim Trunks');
+        warnings.push({ text: '🏊 Swim day — pick Swim Trunks', zone: 'legs' });
       }
     }
+
+    const mood: CharacterMood =
+      tempMood ?? (warnings.length > 0 ? 'frown' : 'happy');
 
     return {
       warmthScore,
       targetWarmth,
+      mood,
       warnings,
       slots: [
-        { icon: '🩲', label: 'Und', ok: hasUnderwear, required: true },
-        { icon: '👕', label: 'Top', ok: hasTop, required: true },
-        { icon: '👖', label: 'Legs', ok: hasBottom, required: true },
-        { icon: '🥾', label: 'Shoes', ok: Boolean(shoes), required: true },
-        { icon: '🧦', label: 'Socks', ok: !needsSocks || hasSocks, required: needsSocks }
+        { icon: '🩲', label: 'Und', ok: hasUnderwear, required: true, zone: 'base' },
+        { icon: '👕', label: 'Top', ok: hasTop, required: true, zone: 'top' },
+        { icon: '👖', label: 'Legs', ok: hasBottom, required: true, zone: 'legs' },
+        { icon: '🥾', label: 'Shoes', ok: Boolean(shoes), required: true, zone: 'gear' },
+        { icon: '🧦', label: 'Socks', ok: !needsSocks || hasSocks, required: needsSocks, zone: 'base' }
       ]
     };
+  }
+
+  private getDayCompletion(day: DayPlan): {
+    daytimeOk: boolean;
+    sleepOk: boolean;
+    canAdvance: boolean;
+    missingReason: string;
+  } {
+    const plan = this.state.days[day.date] ?? { daytime: [], change: [], sleep: [], washToday: false };
+    const wb = this.weatherByDate.get(day.date);
+    const itemMap = new Map(this.state.items.map((i) => [i.id, i]));
+
+    const dayItems = plan.daytime.map((id) => itemMap.get(id)).filter((i): i is PackingItem => Boolean(i));
+    const dayHealth = this.evaluateOutfitHealth(day, dayItems, 'daytime', wb?.band.id);
+    const daytimeOk = dayHealth.warnings.length === 0;
+
+    const isFinalDay = day.date === this.data.meta.endDate;
+    let sleepOk = true;
+    let sleepWarning = '';
+    if (!isFinalDay) {
+      const sleepItems = plan.sleep.map((id) => itemMap.get(id)).filter((i): i is PackingItem => Boolean(i));
+      const sleepHealth = this.evaluateOutfitHealth(day, sleepItems, 'sleep', wb?.band.id);
+      sleepOk = sleepHealth.warnings.length === 0;
+      sleepWarning = sleepHealth.warnings[0]?.text ?? '';
+    }
+
+    const canAdvance = daytimeOk && sleepOk;
+    const missingReason = !daytimeOk
+      ? `Daytime outfit incomplete: ${dayHealth.warnings[0]?.text ?? 'missing required items'}`
+      : !sleepOk
+        ? `Sleep outfit incomplete: ${sleepWarning}`
+        : '';
+
+    return { daytimeOk, sleepOk, canAdvance, missingReason };
   }
 
   private simulateTrip(): {
@@ -530,6 +578,7 @@ export class PackingSimulatorView {
     const weatherBadge = wb
       ? `<span class="temp-band-pill band-${wb.band.id}">${wb.band.icon} ${wb.band.label} ${formatTemp(wb.maxC, unit)}/${formatTemp(wb.minC, unit)}</span>`
       : '';
+    const completion = this.getDayCompletion(day);
 
     let bodyHtml = '';
     if (this.stage === 'pack') {
@@ -561,7 +610,13 @@ export class PackingSimulatorView {
                     <strong>${escapeHtml(formatDateShort(day.date))} · ${escapeHtml(loc?.name ?? day.locationId)}</strong>
                     ${weatherBadge}
                   </div>
-                  <button class="level-arrow-btn" id="wiz-next-day" ${this.wizardDayIndex >= this.data.days.length - 1 ? 'disabled' : ''} aria-label="Next Day">▶</button>
+                  <button
+                    class="level-arrow-btn ${!completion.canAdvance && this.wizardDayIndex < this.data.days.length - 1 ? 'is-locked' : ''}"
+                    id="wiz-next-day"
+                    ${this.wizardDayIndex >= this.data.days.length - 1 ? 'disabled' : ''}
+                    title="${escapeHtml(completion.canAdvance ? 'Next Day' : completion.missingReason)}"
+                    aria-label="Next Day"
+                  >${!completion.canAdvance && this.wizardDayIndex < this.data.days.length - 1 ? '🔒' : '▶'}</button>
                 </div>
                 <div class="game-top-right">
                   <label class="wash-pill-toggle ${simDay.washToday ? 'is-checked' : ''}" title="${escapeHtml(loc ? `${laundryAvailabilityLabel(loc.laundry.status)}: ${loc.laundry.details}` : 'Wash clothes after today')}">
@@ -809,7 +864,50 @@ export class PackingSimulatorView {
     const activeBadges = simDay[this.activeTargetSlot];
     const warmthPct = Math.min(100, Math.round((health.warmthScore / Math.max(1, health.targetWarmth)) * 100));
     const levelReady = health.warnings.length === 0;
+    const completion = this.getDayCompletion(day);
     const isLastDay = this.wizardDayIndex >= this.data.days.length - 1;
+    const isTempWarn = health.warnings.some(
+      (w) => w.text.includes('cold') || w.text.includes('Chilly') || w.text.includes('hot')
+    );
+
+    let hudStatusHtml = '';
+    if (!levelReady) {
+      hudStatusHtml = `<div class="hud-warnings">
+        ${health.warnings
+          .slice(0, 3)
+          .map(
+            (w) =>
+              `<button type="button" class="hud-warning-item is-clickable" data-jump-zone="${w.zone}">
+                <span>${escapeHtml(w.text)}</span>
+                <span class="warn-jump-arrow">→</span>
+              </button>`
+          )
+          .join('')}
+      </div>`;
+    } else if (this.activeTargetSlot === 'daytime' && completion.daytimeOk && !completion.sleepOk) {
+      hudStatusHtml = `<div class="level-clear-box">
+        <span class="level-clear-text">✓ Day Ready!</span>
+        <button type="button" class="btn btn-primary btn-xs" id="level-goto-sleep-cta">🌙 Dress for Sleep →</button>
+      </div>`;
+    } else if (this.activeTargetSlot === 'sleep' && completion.sleepOk && !completion.daytimeOk) {
+      hudStatusHtml = `<div class="level-clear-box">
+        <span class="level-clear-text">✓ Sleep Ready!</span>
+        <button type="button" class="btn btn-primary btn-xs" id="level-goto-day-cta">☀️ Finish Day →</button>
+      </div>`;
+    } else if (completion.canAdvance) {
+      hudStatusHtml = `<div class="level-clear-box">
+        <span class="level-clear-text">✓ Day Complete!</span>
+        ${
+          !isLastDay
+            ? `<button type="button" class="btn btn-primary btn-xs" id="level-next-cta">Next Day ▶</button>`
+            : `<button type="button" class="btn btn-primary btn-xs" id="level-finish-cta">View Log 📋</button>`
+        }
+      </div>`;
+    } else {
+      hudStatusHtml = `<div class="level-clear-box">
+        <span class="level-clear-text">✓ Outfit Ready!</span>
+      </div>`;
+    }
 
     return `
       <div class="dressup-game-grid side-by-side-always level-board">
@@ -831,8 +929,8 @@ export class PackingSimulatorView {
         <section class="character-stage-card ${simDay.washToday ? 'is-wash-day' : ''}">
           <div class="level-mode-row">
             <div class="stage-mode-controls">
-              <button class="slot-target-btn ${this.activeTargetSlot === 'daytime' ? 'is-active' : ''}" data-select-target="daytime">☀️ Day</button>
-              <button class="slot-target-btn ${this.activeTargetSlot === 'sleep' ? 'is-active' : ''}" data-select-target="sleep">🌙 Sleep</button>
+              <button class="slot-target-btn ${this.activeTargetSlot === 'daytime' ? 'is-active' : ''}" data-select-target="daytime">☀️ Day${completion.daytimeOk ? ' ✓' : ''}</button>
+              <button class="slot-target-btn ${this.activeTargetSlot === 'sleep' ? 'is-active' : ''}" data-select-target="sleep">🌙 Sleep${completion.sleepOk ? ' ✓' : ''}</button>
               ${
                 hasSecondOutfit
                   ? `<button class="slot-target-btn ${this.activeTargetSlot === 'change' ? 'is-active' : ''}" data-select-target="change">🔄 2nd${plan.changeReason ? '★' : ''}</button>`
@@ -843,17 +941,17 @@ export class PackingSimulatorView {
               ${health.slots
                 .map(
                   (s) =>
-                    `<span class="slot-icon-chip ${s.ok ? 'is-ok' : s.required ? 'is-missing' : 'is-opt'}" title="${escapeHtml(s.label)}">
+                    `<button type="button" class="slot-icon-chip ${s.ok ? 'is-ok' : s.required ? 'is-missing' : 'is-opt'}" data-jump-zone="${s.zone}" title="Show ${escapeHtml(s.label)}">
                       ${s.icon}
-                    </span>`
+                    </button>`
                 )
                 .join('')}
             </div>
           </div>
 
           <div class="character-arena spacious-arena">
-            <div class="doll-drop-stage" data-outfit-drop="${escapeHtml(day.date)}|${this.activeTargetSlot}">
-              ${renderCharacterDoll(dollItems, this.activeTargetSlot, wb?.band.id)}
+            <div class="doll-drop-stage ${this.removingAnim ? 'is-removing-anim' : ''}" data-outfit-drop="${escapeHtml(day.date)}|${this.activeTargetSlot}">
+              ${renderCharacterDoll(dollItems, this.activeTargetSlot, wb?.band.id, health.mood, this.lastEquippedItemId)}
             </div>
 
             <div class="character-hud clean-hud">
@@ -865,26 +963,13 @@ export class PackingSimulatorView {
                         <span class="mono-text tiny-text">${health.warmthScore}/${health.targetWarmth}</span>
                       </div>
                       <div class="warmth-bar-track">
-                        <div class="warmth-bar-fill ${health.warnings.some((w) => w.includes('cold') || w.includes('Chilly') || w.includes('warm')) ? 'is-warn' : 'is-good'}" style="width: ${warmthPct}%"></div>
+                        <div class="warmth-bar-fill ${isTempWarn ? 'is-warn' : 'is-good'}" style="width: ${warmthPct}%"></div>
                       </div>
                     </div>`
                   : `<div class="sleep-info-banner tiny-text">🌙 Same daytime underwear</div>`
               }
 
-              ${
-                levelReady
-                  ? `<div class="level-clear-box">
-                      <span class="level-clear-text">✓ Ready!</span>
-                      ${
-                        !isLastDay
-                          ? `<button class="btn btn-primary btn-xs" id="level-next-cta">Next Day ▶</button>`
-                          : `<button class="btn btn-primary btn-xs" id="level-finish-cta">View Log 📋</button>`
-                      }
-                    </div>`
-                  : `<div class="hud-warnings">
-                      ${health.warnings.slice(0, 3).map((w) => `<div class="hud-warning-item">${escapeHtml(w)}</div>`).join('')}
-                    </div>`
-              }
+              ${hudStatusHtml}
 
               <div class="wear-chip-list">
                 ${
@@ -1048,8 +1133,15 @@ export class PackingSimulatorView {
     }
 
     plan[slot].push(itemId);
+    this.lastEquippedItemId = itemId;
+    this.removingAnim = false;
     this.saveState();
     this.render();
+    window.setTimeout(() => {
+      if (this.lastEquippedItemId === itemId) {
+        this.lastEquippedItemId = null;
+      }
+    }, 420);
   }
 
   private bindEvents(sim: ReturnType<PackingSimulatorView['simulateTrip']>): void {
@@ -1077,6 +1169,16 @@ export class PackingSimulatorView {
       btn.addEventListener('click', () => {
         this.zoneFilter = btn.dataset.zoneTab as BodyZoneTab;
         this.render();
+      });
+    });
+
+    this.container.querySelectorAll<HTMLElement>('[data-jump-zone]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const zone = btn.dataset.jumpZone as BodyZoneTab;
+        if (zone) {
+          this.zoneFilter = zone;
+          this.render();
+        }
       });
     });
 
@@ -1183,8 +1285,13 @@ export class PackingSimulatorView {
         if (!plan) return;
         if (plan[slot].includes(itemId)) {
           plan[slot] = plan[slot].filter((x) => x !== itemId);
+          this.lastEquippedItemId = null;
+          this.removingAnim = true;
           this.saveState();
           this.render();
+          window.setTimeout(() => {
+            this.removingAnim = false;
+          }, 320);
         } else {
           this.tryAssignToSlot(date, slot, itemId, sim);
         }
@@ -1305,13 +1412,29 @@ export class PackingSimulatorView {
       if (this.wizardDayIndex > 0) {
         this.wizardDayIndex--;
         this.activeTargetSlot = 'daytime';
+        this.lastEquippedItemId = null;
+        this.removingAnim = false;
         this.render();
       }
     };
     const goNext = () => {
       if (this.wizardDayIndex < this.data.days.length - 1) {
+        const currentDay = this.data.days[this.wizardDayIndex];
+        const completion = this.getDayCompletion(currentDay);
+        if (!completion.canAdvance) {
+          if (completion.daytimeOk && !completion.sleepOk && this.activeTargetSlot !== 'sleep') {
+            this.activeTargetSlot = 'sleep';
+            this.zoneFilter = 'top';
+          } else if (!completion.daytimeOk && this.activeTargetSlot !== 'daytime') {
+            this.activeTargetSlot = 'daytime';
+          }
+          this.showToast(`🔒 ${completion.missingReason}`);
+          return;
+        }
         this.wizardDayIndex++;
         this.activeTargetSlot = 'daytime';
+        this.lastEquippedItemId = null;
+        this.removingAnim = false;
         this.render();
       }
     };
@@ -1319,6 +1442,15 @@ export class PackingSimulatorView {
     this.container.querySelector('#wiz-prev-day')?.addEventListener('click', goPrev);
     this.container.querySelector('#wiz-next-day')?.addEventListener('click', goNext);
     this.container.querySelector('#level-next-cta')?.addEventListener('click', goNext);
+    this.container.querySelector('#level-goto-sleep-cta')?.addEventListener('click', () => {
+      this.activeTargetSlot = 'sleep';
+      this.zoneFilter = 'top';
+      this.render();
+    });
+    this.container.querySelector('#level-goto-day-cta')?.addEventListener('click', () => {
+      this.activeTargetSlot = 'daytime';
+      this.render();
+    });
     this.container.querySelector('#level-finish-cta')?.addEventListener('click', () => {
       this.stage = 'log';
       this.render();
@@ -1347,8 +1479,13 @@ export class PackingSimulatorView {
         const plan = this.state.days[date];
         if (!plan) return;
         plan[slot] = plan[slot].filter((x) => x !== itemId);
+        this.lastEquippedItemId = null;
+        this.removingAnim = true;
         this.saveState();
         this.render();
+        window.setTimeout(() => {
+          this.removingAnim = false;
+        }, 320);
       });
     });
 

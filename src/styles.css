@@ -4115,3 +4115,182 @@ body.is-packing-mode .top-nav {
   font-weight: 700;
   color: var(--accent-good);
 }
+
+/* Clickable Warning Pills, Slot Jump Chips & Locked Next-Day Arrow */
+.hud-warning-item.is-clickable {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  text-align: left;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  border: 1px solid rgba(200, 90, 50, 0.35);
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+
+.hud-warning-item.is-clickable:hover {
+  transform: translateX(2px);
+  border-color: var(--accent-bus);
+  filter: brightness(0.97);
+}
+
+.warn-jump-arrow {
+  font-weight: 800;
+  opacity: 0.75;
+  flex-shrink: 0;
+}
+
+.slot-icon-chip {
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s ease;
+}
+
+.slot-icon-chip:hover {
+  transform: scale(1.14);
+}
+
+.level-arrow-btn.is-locked {
+  border-style: dashed;
+  border-color: var(--accent-bus);
+  color: var(--accent-bus);
+  background: var(--accent-bus-soft);
+  font-size: 0.7rem;
+}
+
+/* Garment Equip / Remove & Character Mood Animations */
+@keyframes garmentSlideOn {
+  0% {
+    opacity: 0;
+    transform: translateY(-22px) scale(1.1);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(3px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dollRemovePop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(0.95) rotate(-1.5deg);
+  }
+  70% {
+    transform: scale(1.02) rotate(1.2deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes coldShiver {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-1.4px);
+  }
+  40% {
+    transform: translateX(1.4px);
+  }
+  60% {
+    transform: translateX(-1px);
+  }
+  80% {
+    transform: translateX(1px);
+  }
+}
+
+.garment-anim-on {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: garmentSlideOn 0.34s cubic-bezier(0.22, 1.15, 0.36, 1) both;
+}
+
+.doll-drop-stage.is-removing-anim .character-doll-svg {
+  animation: dollRemovePop 0.28s ease-out;
+}
+
+.character-doll-svg.mood-cold {
+  animation: coldShiver 0.55s ease-in-out infinite;
+}
+
+/* Keep Garment Icon Large & Prevent Color Swatches from Shrinking/Hiding It */
+.visual-tile-grid.clean-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+}
+
+.clean-cloth-tile {
+  min-width: 0;
+  overflow: hidden;
+  justify-content: flex-start;
+}
+
+.clean-cloth-tile .tile-icon-wrap {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.clean-cloth-tile .tile-icon-wrap .garment-svg-icon {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px;
+  min-height: 42px;
+  flex-shrink: 0;
+}
+
+.clean-cloth-tile .swatch-row {
+  width: 100%;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  gap: 4px;
+  padding: 3px 2px;
+  flex-shrink: 0;
+}
+
+.clean-cloth-tile .swatch-row::-webkit-scrollbar {
+  display: none;
+}
+
+.clean-cloth-tile .color-swatch-dot {
+  width: 13px;
+  height: 13px;
+  min-width: 13px;
+  min-height: 13px;
+  flex-shrink: 0;
+}
+
+@media (max-height: 520px) {
+  .visual-tile-grid.clean-tiles {
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+    gap: 0.32rem;
+  }
+
+  .clean-cloth-tile .tile-icon-wrap {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+  }
+
+  .clean-cloth-tile .tile-icon-wrap .garment-svg-icon {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px;
+    min-height: 36px;
+  }
+}

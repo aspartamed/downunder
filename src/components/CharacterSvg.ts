@@ -92,13 +92,18 @@ export function renderGarmentIcon(item: Pick<PackingItem, 'shape' | 'color' | 'a
   return `<svg class="garment-svg-icon" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">${body}</svg>`;
 }
 
+export type CharacterMood = 'happy' | 'frown' | 'cold' | 'hot';
+
 /**
- * Renders the visual paper-doll traveler wearing every equipped item in its exact color.
+ * Renders the visual paper-doll traveler wearing every equipped item in its exact color,
+ * with expressive facial moods (happy, frown, shivering cold, sweating hot) and equip animations.
  */
 export function renderCharacterDoll(
   wornItems: PackingItem[],
   mode: 'daytime' | 'change' | 'sleep',
-  weatherBandId?: TempBandId
+  weatherBandId?: TempBandId,
+  mood: CharacterMood = 'happy',
+  animatedItemId?: string | null
 ): string {
   const findByShape = (shapes: GarmentShape[]) => wornItems.find((i) => shapes.includes(i.shape));
 
@@ -255,8 +260,57 @@ export function renderCharacterDoll(
        <line x1="107" y1="59" x2="113" y2="59" stroke="#111827" stroke-width="2"/>`
     : '';
 
+  const animCls = (item?: PackingItem) =>
+    item && animatedItemId && item.id === animatedItemId ? 'garment-anim-on' : '';
+
+  const wrapLayer = (svg: string, item?: PackingItem) =>
+    svg ? `<g class="${animCls(item)}">${svg}</g>` : '';
+
+  // Expressive facial features based on mood
+  let faceExpr = '';
+  let bodyMoodFx = '';
+  if (mood === 'cold') {
+    faceExpr = `
+      <ellipse cx="96" cy="64" rx="4.5" ry="2.5" fill="#93C5FD" opacity="0.7"/>
+      <ellipse cx="124" cy="64" rx="4.5" ry="2.5" fill="#93C5FD" opacity="0.7"/>
+      <path d="M97 53 L105 55 M123 53 L115 55" stroke="${outline}" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="102" cy="59" r="2.2" fill="${outline}"/>
+      <circle cx="118" cy="59" r="2.2" fill="${outline}"/>
+      <path d="M101 70 L104 68 L107 70 L110 68 L113 70 L116 68 L119 70" fill="none" stroke="${outline}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    `;
+    bodyMoodFx = `
+      <path d="M44 106 Q40 116 44 126 M38 110 Q34 116 38 122" fill="none" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+      <path d="M176 106 Q180 116 176 126 M182 110 Q186 116 182 122" fill="none" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+    `;
+  } else if (mood === 'hot') {
+    faceExpr = `
+      <ellipse cx="96" cy="64" rx="5" ry="2.8" fill="#F87171" opacity="0.55"/>
+      <ellipse cx="124" cy="64" rx="5" ry="2.8" fill="#F87171" opacity="0.55"/>
+      <path d="M126 47 Q130 53 126 56 Q122 53 126 47 Z" fill="#38BDF8"/>
+      <circle cx="102" cy="59" r="2.2" fill="${outline}"/>
+      <circle cx="118" cy="59" r="2.2" fill="${outline}"/>
+      <path d="M103 70 Q110 66 117 70" fill="none" stroke="${outline}" stroke-width="1.7" stroke-linecap="round"/>
+    `;
+    bodyMoodFx = `
+      <path d="M168 62 Q173 56 168 50 M176 66 Q181 60 176 54" fill="none" stroke="#F97316" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+    `;
+  } else if (mood === 'frown') {
+    faceExpr = `
+      <path d="M97 54 L105 52 M123 54 L115 52" stroke="${outline}" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="102" cy="59" r="2.2" fill="${outline}"/>
+      <circle cx="118" cy="59" r="2.2" fill="${outline}"/>
+      <path d="M102 72 Q110 66 118 72" fill="none" stroke="${outline}" stroke-width="1.8" stroke-linecap="round"/>
+    `;
+  } else {
+    faceExpr = `
+      <circle cx="102" cy="59" r="2.2" fill="${outline}"/>
+      <circle cx="118" cy="59" r="2.2" fill="${outline}"/>
+      <path d="M102 67 Q110 74 118 67" fill="none" stroke="${outline}" stroke-width="1.8" stroke-linecap="round"/>
+    `;
+  }
+
   return `
-    <svg class="character-doll-svg" viewBox="0 0 220 330" role="img" aria-label="Traveler dressed in selected outfit">
+    <svg class="character-doll-svg mood-${mood}" viewBox="0 0 220 330" role="img" aria-label="Traveler dressed in selected outfit">
       <defs>
         <linearGradient id="dollBg" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="${bgGradTop}"/>
@@ -265,6 +319,7 @@ export function renderCharacterDoll(
       </defs>
       <rect width="220" height="330" rx="14" fill="url(#dollBg)"/>
       ${skyDecor}
+      ${bodyMoodFx}
       <ellipse cx="110" cy="312" rx="54" ry="9" fill="rgba(15, 23, 42, 0.12)"/>
 
       <!-- Base body -->
@@ -284,25 +339,23 @@ export function renderCharacterDoll(
       <ellipse cx="94" cy="303" rx="12" ry="6" fill="${skinShadow}" stroke="${outline}" stroke-width="1.2"/>
       <ellipse cx="126" cy="303" rx="12" ry="6" fill="${skinShadow}" stroke="${outline}" stroke-width="1.2"/>
 
-      <!-- Head & Face -->
+      <!-- Head & Expressive Face -->
       <circle cx="110" cy="59" r="23" fill="${skin}" stroke="${outline}" stroke-width="1.4"/>
       <path d="M88 54 Q90 34 110 34 Q130 34 132 54 Q124 44 110 44 Q96 44 88 54 Z" fill="${hair}"/>
-      <circle cx="102" cy="59" r="2.2" fill="${outline}"/>
-      <circle cx="118" cy="59" r="2.2" fill="${outline}"/>
-      <path d="M103 68 Q110 73 117 68" fill="none" stroke="${outline}" stroke-width="1.7" stroke-linecap="round"/>
+      ${faceExpr}
 
       <!-- Clothing Layers in Realistic Order -->
-      ${underwearLayer}
-      ${thermalBotLayer}
-      ${thermalTopLayer}
-      ${socksLayer}
-      ${bottomLayer}
-      ${topLayer}
-      ${midLayerSvg}
-      ${outerLayerSvg}
-      ${footwearLayer}
-      ${beanieLayer}
-      ${sunhatLayer}
+      ${wrapLayer(underwearLayer, underwear)}
+      ${wrapLayer(thermalBotLayer, thermalBot)}
+      ${wrapLayer(thermalTopLayer, thermalTop)}
+      ${wrapLayer(socksLayer, socks)}
+      ${wrapLayer(bottomLayer, bottom)}
+      ${wrapLayer(topLayer, top)}
+      ${wrapLayer(midLayerSvg, midlayer)}
+      ${wrapLayer(outerLayerSvg, outer)}
+      ${wrapLayer(footwearLayer, footwear)}
+      ${wrapLayer(beanieLayer, beanie)}
+      ${wrapLayer(sunhatLayer, sunhat)}
     </svg>
   `;
 }
