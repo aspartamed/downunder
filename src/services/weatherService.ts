@@ -1,7 +1,7 @@
 import type { WeatherDaySummary } from '../types';
-import { parseLocalDate } from '../utils/formatters';
+import { formatIsoTime, parseLocalDate } from '../utils/formatters';
 
-const WEATHER_CACHE_PREFIX = 'downunder_weather_v1_';
+const WEATHER_CACHE_PREFIX = 'downunder_weather_v2_';
 const FORECAST_TTL_MS = 1000 * 60 * 60 * 3; // 3 hours
 const TYPICAL_TTL_MS = 1000 * 60 * 60 * 24 * 14; // 14 days
 
@@ -41,15 +41,30 @@ function daysFromToday(dateStr: string): number {
 
 function shiftYear(dateStr: string, targetYear: number): string {
   const [, m, d] = dateStr.split('-');
-  // Handle Feb 29 safely for non-leap years
   const day = m === '02' && d === '29' && targetYear % 4 !== 0 ? '28' : d;
   return `${targetYear}-${m}-${day}`;
 }
 
+function isoToMinutes(iso?: string): number | null {
+  if (!iso) return null;
+  const m = iso.match(/T(\d{2}):(\d{2})/);
+  if (!m) return null;
+  return Number(m[1]) * 60 + Number(m[2]);
+}
+
+function minutesToClock(mins: number): string {
+  const rounded = Math.round(mins);
+  const h24 = Math.floor(rounded / 60) % 24;
+  const m = String(rounded % 60).padStart(2, '0');
+  const suffix = h24 >= 12 ? 'PM' : 'AM';
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return `${h12}:${m} ${suffix}`;
+}
+
 /**
- * Fetches live 16-day forecast (when dates are within 0..15 days of today)
+ * Fetches live 16-day forecast (when dates are within -1..15 days of today)
  * AND historical typical weather (3-year average for those exact calendar dates)
- * directly from Open-Meteo (free, CORS-enabled, no API key required).
+ * including local sunrise & sunset times, directly from Open-Meteo (free, no key).
  */
 export async function fetchLocationWeather(
   locationId: string,
@@ -89,7 +104,7 @@ export async function fetchLocationWeather(
         url.searchParams.set('longitude', lon.toFixed(4));
         url.searchParams.set(
           'daily',
-          'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum'
+          'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset'
         );
         url.searchParams.set('timezone', 'auto');
         url.searchParams.set('forecast_days', '16');
@@ -101,6 +116,8 @@ export async function fetchLocationWeather(
           const results: WeatherDaySummary[] = [];
           times.forEach((d, idx) => {
             if (forecastEligible.includes(d)) {
+              const sr = json.daily.sunrise?.[idx];
+              const ss = json.daily.sunset?.[idx];
               const summary: WeatherDaySummary = {
                 date: d,
                 tempMaxC: json.daily.temperature_2m_max?.[idx] ?? 20,
@@ -108,6 +125,8 @@ export async function fetchLocationWeather(
                 precipProb: json.daily.precipitation_probability_max?.[idx],
                 precipMm: json.daily.precipitation_sum?.[idx],
                 weatherCode: json.daily.weather_code?.[idx],
+                sunrise: sr ? formatIsoTime(sr) : undefined,
+                sunset: ss ? formatIsoTime(ss) : undefined,
                 source: 'forecast'
               };
               forecastByDate.set(d, summary);
@@ -137,7 +156,6 @@ export async function fetchLocationWeather(
       const yearResponses = await Promise.all(
         sampleYears.map(async (yr) => {
           const s = shiftYear(startDate, yr);
-          // Handle year-boundary trips (e.g. Dec 29 - Jan 3)
           const endYr = endDate.slice(0, 4) !== startDate.slice(0, 4) ? yr + 1 : yr;
           const adjustedEnd = shiftYear(endDate, endYr);
 
@@ -148,7 +166,7 @@ export async function fetchLocationWeather(
           url.searchParams.set('end_date', adjustedEnd);
           url.searchParams.set(
             'daily',
-            'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum'
+            'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunrise,sunset'
           );
           url.searchParams.set('timezone', 'auto');
 
@@ -160,14 +178,22 @@ export async function fetchLocationWeather(
 
       const accumulator = new Map<
         string,
-        { maxSum: number; minSum: number; precipSum: number; count: number; codes: number[] }
+        {
+          maxSum: number;
+          minSum: number;
+          precipSum: number;
+          count: number;
+          codes: number[];
+          sunriseMins: number[];
+          sunsetMins: number[];
+        }
       >();
 
       yearResponses.forEach((json) => {
         if (!json?.daily?.time) return;
         const times: string[] = json.daily.time;
         times.forEach((histDate, idx) => {
-          const mmdd = histDate.slice(5); // MM-DD
+          const mmdd = histDate.slice(5);
           const matchingTripDate = uniqueDates.find((d) => d.slice(5) === mmdd);
           if (!matchingTripDate) return;
 
@@ -175,6 +201,8 @@ export async function fetchLocationWeather(
           const tmin = json.daily.temperature_2m_min?.[idx];
           const pr = json.daily.precipitation_sum?.[idx] ?? 0;
           const code = json.daily.weather_code?.[idx];
+          const srMin = isoToMinutes(json.daily.sunrise?.[idx]);
+          const ssMin = isoToMinutes(json.daily.sunset?.[idx]);
           if (typeof tmax !== 'number' || typeof tmin !== 'number') return;
 
           const cur = accumulator.get(matchingTripDate) ?? {
@@ -182,13 +210,17 @@ export async function fetchLocationWeather(
             minSum: 0,
             precipSum: 0,
             count: 0,
-            codes: []
+            codes: [],
+            sunriseMins: [],
+            sunsetMins: []
           };
           cur.maxSum += tmax;
           cur.minSum += tmin;
           cur.precipSum += pr;
           cur.count += 1;
           if (typeof code === 'number') cur.codes.push(code);
+          if (srMin !== null) cur.sunriseMins.push(srMin);
+          if (ssMin !== null) cur.sunsetMins.push(ssMin);
           accumulator.set(matchingTripDate, cur);
         });
       });
@@ -199,12 +231,21 @@ export async function fetchLocationWeather(
         const avgCode = agg.codes.length
           ? agg.codes.sort((a, b) => a - b)[Math.floor(agg.codes.length / 2)]
           : undefined;
+        const avgSunrise = agg.sunriseMins.length
+          ? minutesToClock(agg.sunriseMins.reduce((a, b) => a + b, 0) / agg.sunriseMins.length)
+          : undefined;
+        const avgSunset = agg.sunsetMins.length
+          ? minutesToClock(agg.sunsetMins.reduce((a, b) => a + b, 0) / agg.sunsetMins.length)
+          : undefined;
+
         const item: WeatherDaySummary = {
           date,
           tempMaxC: agg.maxSum / agg.count,
           tempMinC: agg.minSum / agg.count,
           precipMm: Math.round((agg.precipSum / agg.count) * 10) / 10,
           weatherCode: avgCode,
+          sunrise: avgSunrise,
+          sunset: avgSunset,
           source: 'typical'
         };
         typicalByDate.set(date, item);

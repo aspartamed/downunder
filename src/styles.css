@@ -364,14 +364,16 @@ body {
 }
 
 .map-workspace,
-.timeline-workspace {
+.timeline-workspace,
+.weather-workspace {
   display: none;
   position: absolute;
   inset: 0;
 }
 
 .map-workspace.is-active,
-.timeline-workspace.is-active {
+.timeline-workspace.is-active,
+.weather-workspace.is-active {
   display: block;
 }
 
@@ -1637,5 +1639,287 @@ body {
 
   .link-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Weather & Packing Calendar Workspace */
+.weather-workspace {
+  overflow-y: auto;
+  background: var(--bg-canvas);
+}
+
+.cal-shell {
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.cal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.cal-weekday-head {
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  padding: 0.35rem 0;
+  border-bottom: 2px solid var(--border-subtle);
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.6rem;
+  align-items: stretch;
+}
+
+.cal-cell {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.7rem 0.72rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+  min-height: 235px;
+  box-shadow: var(--shadow-sm);
+}
+
+.cal-cell-pad {
+  background: var(--bg-subtle);
+  opacity: 0.45;
+  box-shadow: none;
+  min-height: 120px;
+}
+
+.cal-cell-transit {
+  background: var(--accent-teal-soft);
+  border-style: dashed;
+  border-color: var(--accent-teal);
+}
+
+.cal-cell-trip.is-laundry-day {
+  border-color: var(--accent-teal);
+  box-shadow: inset 0 3px 0 var(--accent-teal), var(--shadow-sm);
+}
+
+.cal-cell-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.cal-date-group {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.cal-date-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.cal-dow-mobile {
+  display: none;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--accent-teal);
+}
+
+.cal-top-right {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.cal-laundry-icon {
+  font-size: 0.85rem;
+}
+
+.cal-day-chip {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+}
+
+.cal-city-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--accent-teal);
+  cursor: pointer;
+  line-height: 1.25;
+}
+
+.cal-city-btn:hover {
+  text-decoration: underline;
+}
+
+.cal-city-static {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.cal-transit-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}
+
+.cal-weather-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.cal-weather-main {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.cal-weather-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.cal-weather-temps {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  font-size: 0.78rem;
+}
+
+.cal-weather-meta {
+  font-size: 0.69rem;
+  color: var(--ink-secondary);
+}
+
+.cal-sun-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  font-size: 0.68rem;
+  color: var(--ink-secondary);
+  padding-top: 0.25rem;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.cal-hours-row {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  background: var(--accent-bus-soft);
+  padding: 0.28rem 0.48rem;
+  border-radius: var(--radius-sm);
+}
+
+.cal-hours-label {
+  font-size: 0.78rem;
+}
+
+.cal-gear-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  font-size: 0.73rem;
+  color: var(--ink-secondary);
+}
+
+.cal-gear-heading {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-muted);
+}
+
+.cal-gear-list ul {
+  margin: 0;
+  padding-left: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+}
+
+.cal-gear-list li {
+  line-height: 1.3;
+}
+
+.cal-cell-footer {
+  margin-top: auto;
+  padding-top: 0.3rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 1120px) {
+  .cal-weekdays {
+    display: none;
+  }
+
+  .cal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cal-cell-pad {
+    display: none;
+  }
+
+  .cal-dow-mobile {
+    display: inline;
+  }
+}
+
+@media (max-width: 640px) {
+  .cal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cal-cell {
+    min-height: auto;
   }
 }

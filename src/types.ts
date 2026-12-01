@@ -150,6 +150,9 @@ export interface DayPlan {
   locationId: string;
   title: string;
   summary: string;
+  dayStartTime?: string;
+  dayEndTime?: string;
+  clothingRequirements?: string[];
   plannedLaundry?: 'auto' | true | false;
   laundryNote?: string;
   flightIds?: string[];
@@ -181,6 +184,8 @@ export interface WeatherDaySummary {
   precipProb?: number;
   precipMm?: number;
   weatherCode?: number;
+  sunrise?: string; // e.g. "7:32 AM"
+  sunset?: string;  // e.g. "5:11 PM"
   source: 'forecast' | 'typical';
 }
 

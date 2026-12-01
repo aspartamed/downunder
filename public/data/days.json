@@ -5,7 +5,9 @@
     "locationId": "los-angeles",
     "title": "Fly Orlando (MCO) → Los Angeles (LAX)",
     "summary": "Early morning transcontinental flight from Orlando to Los Angeles to kick off the trip with a relaxed overnight stop before the trans-Pacific crossing.",
-    "flightIds": ["dl-0484"],
+    "flightIds": [
+      "dl-0484"
+    ],
     "activities": [
       {
         "time": "7:00 AM",
@@ -13,6 +15,11 @@
         "category": "transit",
         "description": "Arrive LAX at 9:43 AM local time (5h 43m flight). Rest, adjust to Pacific Time, and enjoy Los Angeles."
       }
+    ],
+    "dayStartTime": "7:00 AM",
+    "dayEndTime": "9:43 AM",
+    "clothingRequirements": [
+      "Comfy flight layers"
     ]
   },
   {
@@ -21,7 +28,9 @@
     "locationId": "los-angeles",
     "title": "Los Angeles & Overnight Flight LAX → Auckland (NZ 5)",
     "summary": "Daytime in Los Angeles followed by late-evening Air New Zealand departure across the Pacific Ocean.",
-    "flightIds": ["nz-5"],
+    "flightIds": [
+      "nz-5"
+    ],
     "activities": [
       {
         "time": "Daytime",
@@ -36,6 +45,11 @@
         "category": "transit",
         "description": "12h 50m overnight flight to Auckland. Crosses the International Date Line (June 11 is skipped in transit), landing June 12 at 6:00 AM NZST."
       }
+    ],
+    "dayStartTime": "10:10 PM",
+    "dayEndTime": "Overnight",
+    "clothingRequirements": [
+      "Long-haul flight layers & warm socks"
     ]
   },
   {
@@ -44,7 +58,9 @@
     "locationId": "auckland",
     "title": "Arrive Auckland & Check-in at Adina CityLife",
     "summary": "Touch down in New Zealand at 6:00 AM, private Hallmark Limousines transfer into central Queen Street, and settle in.",
-    "flightIds": ["nz-5"],
+    "flightIds": [
+      "nz-5"
+    ],
     "activities": [
       {
         "time": "6:00 AM",
@@ -66,6 +82,11 @@
         "description": "Gentle fresh-air stroll around central Auckland and Viaduct Harbour to beat jet lag. Standard check-in is 3:00 PM (luggage storage available earlier).",
         "officialUrl": "https://www.aucklandnz.com/"
       }
+    ],
+    "dayStartTime": "6:00 AM",
+    "dayEndTime": "8:30 AM",
+    "clothingRequirements": [
+      "Clean hiking boots/outdoor gear (NZ biosecurity)"
     ]
   },
   {
@@ -74,7 +95,9 @@
     "locationId": "auckland",
     "title": "(BB3) Best of Both Worlds: Auckland City & Piha Rainforest",
     "summary": "Full-day Bush and Beach guided coach tour combining Auckland landmarks in the morning with Waitakere Ranges rainforest and Piha black-sand beach.",
-    "transitIds": ["bus-akl-piha"],
+    "transitIds": [
+      "bus-akl-piha"
+    ],
     "activities": [
       {
         "time": "8:45 AM",
@@ -86,7 +109,15 @@
         "officialUrl": "https://www.bushandbeach.co.nz/"
       }
     ],
-    "meals": ["Afternoon tea included on tour"]
+    "meals": [
+      "Afternoon tea included on tour"
+    ],
+    "dayStartTime": "8:45 AM",
+    "dayEndTime": "5:30 PM",
+    "clothingRequirements": [
+      "Comfortable walking shoes",
+      "Outdoor winter layers (rainforest & Piha beach)"
+    ]
   },
   {
     "date": "2027-06-14",
@@ -94,7 +125,9 @@
     "locationId": "rotorua",
     "title": "(BB7AR) Auckland → Hobbiton Movie Set → Rotorua",
     "summary": "Guided Bush and Beach coach transfer south through Waikato to Hobbiton Movie Set (with Green Dragon Inn & Party Marquee lunch) arriving at Regent of Rotorua.",
-    "transitIds": ["bus-akl-rot"],
+    "transitIds": [
+      "bus-akl-rot"
+    ],
     "activities": [
       {
         "time": "6:45 AM",
@@ -112,7 +145,15 @@
         "officialUrl": "https://regentrotorua.co.nz/"
       }
     ],
-    "meals": ["Hobbiton Party Marquee Buffet Lunch included"]
+    "meals": [
+      "Hobbiton Party Marquee Buffet Lunch included"
+    ],
+    "dayStartTime": "6:45 AM",
+    "dayEndTime": "2:15 PM",
+    "clothingRequirements": [
+      "Comfortable walking shoes",
+      "Outdoor winter layers (Hobbiton outdoors)"
+    ]
   },
   {
     "date": "2027-06-15",
@@ -140,7 +181,15 @@
         "officialUrl": "https://tepatu.nz/"
       }
     ],
-    "meals": ["Forest canapés, aperitif & 3-course Māori-fusion dinner at Te Pā Tū included"]
+    "meals": [
+      "Forest canapés, aperitif & 3-course Māori-fusion dinner at Te Pā Tū included"
+    ],
+    "dayStartTime": "8:10 AM",
+    "dayEndTime": "9:30 PM",
+    "clothingRequirements": [
+      "Sturdy walking shoes (uneven thermal tracks)",
+      "Warm winter evening clothes (Te Pā Tū outdoors)"
+    ]
   },
   {
     "date": "2027-06-16",
@@ -148,7 +197,9 @@
     "locationId": "christchurch",
     "title": "Fly Rotorua (ROT) → Christchurch (CHC)",
     "summary": "Morning flight to the South Island with private transfers on both ends, staying right on Cathedral Square.",
-    "flightIds": ["nz-5785"],
+    "flightIds": [
+      "nz-5785"
+    ],
     "activities": [
       {
         "time": "9:00 AM",
@@ -171,6 +222,11 @@
         "description": "Walkable afternoon right outside your hotel — check out Riverside Market, the Botanic Gardens, or the Christchurch Tram. Early night before tomorrow's 6:00 AM alpine coach!",
         "officialUrl": "https://www.christchurchnz.com/"
       }
+    ],
+    "dayStartTime": "9:00 AM",
+    "dayEndTime": "12:30 PM",
+    "clothingRequirements": [
+      "Warm South Island winter layers"
     ]
   },
   {
@@ -179,7 +235,9 @@
     "locationId": "queenstown",
     "title": "Scenic Coach: Christchurch → Lake Tekapo → Mt Cook → Queenstown",
     "summary": "Epic 13-hour small-group alpine journey across the South Island via Lake Tekapo, Aoraki / Mt Cook National Park, and Tasman Glacier to Queenstown.",
-    "transitIds": ["bus-chc-zqn"],
+    "transitIds": [
+      "bus-chc-zqn"
+    ],
     "plannedLaundry": false,
     "activities": [
       {
@@ -191,7 +249,14 @@
         "officialUrl": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/canterbury/places/aoraki-mount-cook-national-park/"
       }
     ],
-    "meals": ["Picnic lunch included on coach tour"]
+    "meals": [
+      "Picnic lunch included on coach tour"
+    ],
+    "dayStartTime": "6:00 AM",
+    "dayEndTime": "7:00 PM",
+    "clothingRequirements": [
+      "Heavy alpine winter jacket, hat & gloves (Mt Cook)"
+    ]
   },
   {
     "date": "2027-06-18",
@@ -218,6 +283,11 @@
         "category": "free_time",
         "description": "Stroll the lakefront gardens, grab a famous Fergburger, and refresh clothes using the apartment's washer & dryer."
       }
+    ],
+    "dayStartTime": "12:00 PM",
+    "dayEndTime": "2:00 PM",
+    "clothingRequirements": [
+      "Warm jacket & gloves (Skyline summit & Luge)"
     ]
   },
   {
@@ -226,7 +296,9 @@
     "locationId": "queenstown",
     "title": "Milford Sound Coach, Fjord Cruise & Scenic Flight Back",
     "summary": "Full-day Fiordland bucket-list adventure: coach through Te Anau & Milford Road, fjord nature cruise, and fixed-wing scenic flight back to Queenstown.",
-    "transitIds": ["bus-zqn-milford"],
+    "transitIds": [
+      "bus-zqn-milford"
+    ],
     "activities": [
       {
         "time": "7:15 AM",
@@ -237,6 +309,14 @@
         "bookingNote": "Bring warm waterproof jacket, comfortable shoes, insect repellent. Cruise vessel is cashless.",
         "officialUrl": "https://www.realnz.com/en/experiences/day-cruises/milford-sound-nature-cruises/"
       }
+    ],
+    "dayStartTime": "7:15 AM",
+    "dayEndTime": "4:30 PM",
+    "clothingRequirements": [
+      "Waterproof jacket",
+      "Warm winter layers",
+      "Comfortable shoes",
+      "Insect repellent (Milford Sound)"
     ]
   },
   {
@@ -245,7 +325,9 @@
     "locationId": "sydney",
     "title": "Fly Queenstown (ZQN) → Sydney (SYD)",
     "summary": "Cross the Tasman Sea to Australia! Afternoon Qantas flight into Sydney and settle into Vibe Hotel Sydney in the CBD.",
-    "flightIds": ["qf-122"],
+    "flightIds": [
+      "qf-122"
+    ],
     "activities": [
       {
         "time": "Afternoon",
@@ -261,6 +343,11 @@
         "description": "Chauffeur meets inside arrivals hall at luggage carousel ~15 min after gating (1 suitcase + 1 carry-on per person). Check into Vibe Hotel Sydney (111 Goulburn St).",
         "included": true
       }
+    ],
+    "dayStartTime": "3:25 PM",
+    "dayEndTime": "5:15 PM",
+    "clothingRequirements": [
+      "Travel layers (Queenstown winter → Sydney mild)"
     ]
   },
   {
@@ -278,6 +365,12 @@
         "included": true,
         "officialUrl": "https://www.bigbustours.com/en/sydney/sydney-bus-tours"
       }
+    ],
+    "dayStartTime": "9:00 AM",
+    "dayEndTime": "4:55 PM",
+    "clothingRequirements": [
+      "Light windproof jacket (open-top Big Bus deck)",
+      "Walking shoes"
     ]
   },
   {
@@ -304,6 +397,12 @@
         "description": "Wander historic sandstone laneways in The Rocks and walk around Circular Quay to the Opera House.",
         "officialUrl": "https://www.sydneyoperahouse.com/"
       }
+    ],
+    "dayStartTime": "11:05 AM",
+    "dayEndTime": "2:05 PM",
+    "clothingRequirements": [
+      "Enclosed rubber-soled shoes (BridgeClimb)",
+      "No loose items (climb suit provided)"
     ]
   },
   {
@@ -323,7 +422,14 @@
         "officialUrl": "https://www.captaincook.com.au/"
       }
     ],
-    "meals": ["2-course Harbour Lunch Cruise included (beverages excluded)"]
+    "meals": [
+      "2-course Harbour Lunch Cruise included (beverages excluded)"
+    ],
+    "dayStartTime": "12:10 PM",
+    "dayEndTime": "2:00 PM",
+    "clothingRequirements": [
+      "Smart casual + light jacket (harbour deck breeze)"
+    ]
   },
   {
     "date": "2027-06-24",
@@ -331,7 +437,9 @@
     "locationId": "cairns",
     "title": "Fly Sydney (SYD) → Cairns (CNS) & Esplanade",
     "summary": "Trade crisp Sydney winter for Tropical North Queensland warmth! Morning Qantas flight to Cairns and check-in along the Esplanade.",
-    "flightIds": ["qf-922"],
+    "flightIds": [
+      "qf-922"
+    ],
     "activities": [
       {
         "time": "9:35 AM",
@@ -347,6 +455,11 @@
         "description": "Stroll the waterfront Esplanade right outside your hotel, check out the Reef Fleet Terminal location for tomorrow morning, and visit the Cairns Night Markets.",
         "officialUrl": "https://www.cairns.qld.gov.au/experience-cairns/cairns-esplanade"
       }
+    ],
+    "dayStartTime": "9:35 AM",
+    "dayEndTime": "1:15 PM",
+    "clothingRequirements": [
+      "Light tropical layers (Sydney → Cairns warmth)"
     ]
   },
   {
@@ -367,7 +480,17 @@
         "officialUrl": "https://www.reefmagic.com.au/"
       }
     ],
-    "meals": ["Full Hotel Breakfast", "Morning/Afternoon Tea & Tropical Buffet Lunch on Reef Magic"]
+    "meals": [
+      "Full Hotel Breakfast",
+      "Morning/Afternoon Tea & Tropical Buffet Lunch on Reef Magic"
+    ],
+    "dayStartTime": "8:15 AM",
+    "dayEndTime": "5:00 PM",
+    "clothingRequirements": [
+      "Swimwear & towel",
+      "SPF 30+ water-resistant sunscreen",
+      "Hat & sunglasses (Reef Magic)"
+    ]
   },
   {
     "date": "2027-06-26",
@@ -394,7 +517,14 @@
         "description": "Use Pacific Hotel Cairns's in-house guest laundry and pack for tomorrow's early 7:10 AM flight to Uluru."
       }
     ],
-    "meals": ["Cooked Breakfast with the Koalas at Hartley's Lagoon included"]
+    "meals": [
+      "Cooked Breakfast with the Koalas at Hartley's Lagoon included"
+    ],
+    "dayStartTime": "8:30 AM",
+    "dayEndTime": "12:57 PM",
+    "clothingRequirements": [
+      "Casual tropical clothes & comfortable shoes (Hartley's)"
+    ]
   },
   {
     "date": "2027-06-27",
@@ -402,7 +532,9 @@
     "locationId": "uluru",
     "title": "Fly Cairns (CNS) → Uluru (AYQ) & Night at Field of Light",
     "summary": "Early flight into Australia's Red Centre, check in at Desert Gardens Hotel, and dine under Outback stars at A Night at Field of Light.",
-    "flightIds": ["qf-1963"],
+    "flightIds": [
+      "qf-1963"
+    ],
     "activities": [
       {
         "time": "7:10 AM",
@@ -422,7 +554,16 @@
         "officialUrl": "https://www.ayersrockresort.com.au/experiences/a-night-at-field-of-light"
       }
     ],
-    "meals": ["Hotel Breakfast (early/grab-and-go)", "Outback Canapés & 3-Course Bush Tucker Dinner at Field of Light"]
+    "meals": [
+      "Hotel Breakfast (early/grab-and-go)",
+      "Outback Canapés & 3-Course Bush Tucker Dinner at Field of Light"
+    ],
+    "dayStartTime": "7:10 AM",
+    "dayEndTime": "10:30 PM",
+    "clothingRequirements": [
+      "Long pants & enclosed shoes (Field of Light dune/wildlife)",
+      "Warm jacket for desert night"
+    ]
   },
   {
     "date": "2027-06-28",
@@ -459,7 +600,17 @@
         "officialUrl": "https://www.ayersrockresort.com.au/experiences/wintjiri-wiru"
       }
     ],
-    "meals": ["Aussie Sunrise Breakfast (Desert Awakenings)", "Sunset Canapés & Gourmet Dinner Hamper (Wintjiri Wiru)"]
+    "meals": [
+      "Aussie Sunrise Breakfast (Desert Awakenings)",
+      "Sunset Canapés & Gourmet Dinner Hamper (Wintjiri Wiru)"
+    ],
+    "dayStartTime": "5:15 AM",
+    "dayEndTime": "9:30 PM",
+    "clothingRequirements": [
+      "Warm pre-dawn & night layers",
+      "Sturdy walking shoes & sun hat",
+      "1L water bottle (Kata Tjuta)"
+    ]
   },
   {
     "date": "2027-06-29",
@@ -467,7 +618,9 @@
     "locationId": "melbourne",
     "title": "Fly Uluru (AYQ) → Melbourne (MEL) & Southbank",
     "summary": "Relaxed morning at Uluru (with free guest laundry available if needed!), midday Jetstar flight to Melbourne, and check-in at Crown Promenade Southbank.",
-    "flightIds": ["jq-665"],
+    "flightIds": [
+      "jq-665"
+    ],
     "activities": [
       {
         "time": "12:10 PM",
@@ -483,6 +636,11 @@
         "description": "Stroll the riverside promenade right outside Crown Promenade for dinner and city lights.",
         "officialUrl": "https://www.visitmelbourne.com/"
       }
+    ],
+    "dayStartTime": "12:10 PM",
+    "dayEndTime": "4:00 PM",
+    "clothingRequirements": [
+      "Warm Melbourne winter coat (Outback → Victoria)"
     ]
   },
   {
@@ -491,7 +649,9 @@
     "locationId": "melbourne",
     "title": "(M4) Melbourne City, Moonlit Sanctuary & Phillip Island Penguins",
     "summary": "Small-group combo tour through Melbourne's laneways & landmarks, kangaroo/koala encounters at Moonlit Sanctuary, and sunset Little Penguins on Phillip Island.",
-    "transitIds": ["bus-mel-phillip"],
+    "transitIds": [
+      "bus-mel-phillip"
+    ],
     "activities": [
       {
         "time": "12:55 PM",
@@ -502,6 +662,12 @@
         "bookingNote": "Dress warmly with windproof/waterproof jacket for Bass Strait coast in winter. Meals excluded.",
         "officialUrl": "https://www.penguins.org.au/attractions/penguin-parade/"
       }
+    ],
+    "dayStartTime": "12:55 PM",
+    "dayEndTime": "9:00 PM",
+    "clothingRequirements": [
+      "Warm, windproof & waterproof jacket (winter Phillip Island)",
+      "Walking shoes"
     ]
   },
   {
@@ -518,6 +684,10 @@
         "description": "Ideas nearby: Queen Victoria Market, Melbourne Skydeck (Eureka Tower in Southbank), Royal Botanic Gardens Victoria, NGV Art Gallery, or Melbourne's famous specialty coffee laneways (Degraves St & Centre Place).",
         "officialUrl": "https://www.visitmelbourne.com/regions/melbourne/see-and-do"
       }
+    ],
+    "dayStartTime": "Free Day",
+    "clothingRequirements": [
+      "Warm winter city layers & walking shoes"
     ]
   },
   {
@@ -526,7 +696,10 @@
     "locationId": "melbourne",
     "title": "Fly Home: Melbourne (MEL) → Los Angeles (LAX) → Orlando (MCO)",
     "summary": "Morning private transfer to Melbourne Airport and Delta flights across the Pacific back home to Orlando (landing the same calendar evening!).",
-    "flightIds": ["dl-0012", "dl-0867"],
+    "flightIds": [
+      "dl-0012",
+      "dl-0867"
+    ],
     "activities": [
       {
         "time": "7:50 AM",
@@ -541,6 +714,11 @@
         "category": "transit",
         "description": "Arrive LAX at 7:33 AM PDT (same day via Date Line), clear US Customs & Immigration during 3h 22m layover, depart LAX at 10:55 AM, and arrive home in Orlando (MCO) at 6:49 PM EDT!"
       }
+    ],
+    "dayStartTime": "7:50 AM",
+    "dayEndTime": "6:49 PM",
+    "clothingRequirements": [
+      "Comfy long-haul flight layers"
     ]
   }
 ]
