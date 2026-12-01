@@ -30,6 +30,11 @@ export interface LaundryInfo {
   url?: string;
 }
 
+export interface DiningLink {
+  label: string;
+  url: string;
+}
+
 export interface LocationItem {
   id: string;
   order: number;
@@ -46,6 +51,7 @@ export interface LocationItem {
   prevLegId?: string; // flight:<id> or transit:<id>
   nextLegId?: string; // flight:<id> or transit:<id>
   officialTourismUrl?: string;
+  diningLinks?: DiningLink[];
 }
 
 export interface AirportEndpoint {
@@ -144,6 +150,19 @@ export interface ActivityItem {
   included?: boolean;
 }
 
+export type MealSource = 'hotel' | 'excursion' | 'flight' | 'on_own';
+
+export interface MealSlot {
+  status: MealSource;
+  note?: string;
+}
+
+export interface DayMealsPlan {
+  breakfast: MealSlot;
+  lunch: MealSlot;
+  dinner: MealSlot;
+}
+
 export interface DayPlan {
   date: string; // YYYY-MM-DD
   dayNumber: number;
@@ -153,6 +172,7 @@ export interface DayPlan {
   dayStartTime?: string;
   dayEndTime?: string;
   clothingRequirements?: string[];
+  mealPlan?: DayMealsPlan;
   plannedLaundry?: 'auto' | true | false;
   laundryNote?: string;
   flightIds?: string[];

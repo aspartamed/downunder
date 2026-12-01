@@ -1,5 +1,6 @@
 import './styles.css';
 import { MapView } from './components/MapView';
+import { MealsCalendarView } from './components/MealsCalendarView';
 import { SettingsModal } from './components/SettingsModal';
 import { SideDrawer } from './components/SideDrawer';
 import { TimelineView } from './components/TimelineView';
@@ -9,7 +10,7 @@ import { clearAppCaches, loadSettings, saveSettings } from './services/settingsS
 import type { LoadedTripData, SequenceNode, UserSettings } from './types';
 import { escapeHtml } from './utils/formatters';
 
-type ActiveMode = 'map' | 'timeline' | 'weather';
+type ActiveMode = 'map' | 'timeline' | 'weather' | 'meals';
 
 class DownUnderApp {
   private root: HTMLElement;
@@ -21,6 +22,7 @@ class DownUnderApp {
   private drawer!: SideDrawer;
   private timelineView!: TimelineView;
   private weatherCalendarView!: WeatherCalendarView;
+  private mealsCalendarView!: MealsCalendarView;
   private settingsModal!: SettingsModal;
 
   constructor(root: HTMLElement) {
@@ -80,9 +82,10 @@ class DownUnderApp {
 
           <nav class="mode-switch" aria-label="Primary views">
             <button class="mode-btn is-active" id="nav-map-btn" data-mode="map">Map View</button>
-            <button class="mode-btn" id="nav-timeline-btn" data-mode="timeline">Full-Screen Timeline</button>
-            <button class="mode-btn" id="nav-weather-btn" data-mode="weather">☀️ Weather Calendar</button>
-            <button class="mode-btn" id="nav-laundry-btn" data-mode="laundry">🧺 Laundry Plan</button>
+            <button class="mode-btn" id="nav-timeline-btn" data-mode="timeline">Timeline</button>
+            <button class="mode-btn" id="nav-weather-btn" data-mode="weather">☀️ Weather</button>
+            <button class="mode-btn" id="nav-meals-btn" data-mode="meals">🍽️ Meals</button>
+            <button class="mode-btn" id="nav-laundry-btn" data-mode="laundry">🧺 Laundry</button>
           </nav>
 
           <div class="nav-actions">
@@ -120,6 +123,7 @@ class DownUnderApp {
 
           <section class="timeline-workspace" id="timeline-workspace" aria-label="Full-screen trip itinerary"></section>
           <section class="weather-workspace" id="weather-workspace" aria-label="Weather and packing calendar"></section>
+          <section class="meals-workspace" id="meals-workspace" aria-label="Meals, tours, and dining calendar"></section>
         </main>
       </div>
     `;
@@ -130,6 +134,7 @@ class DownUnderApp {
     const drawerEl = this.root.querySelector<HTMLElement>('#side-drawer')!;
     const timelineEl = this.root.querySelector<HTMLElement>('#timeline-workspace')!;
     const weatherEl = this.root.querySelector<HTMLElement>('#weather-workspace')!;
+    const mealsEl = this.root.querySelector<HTMLElement>('#meals-workspace')!;
 
     this.mapView = new MapView(mapCanvas, this.data, this.settings.theme, (selection) => {
       this.selectOnMap(selection.kind, selection.id, true);
@@ -170,6 +175,18 @@ class DownUnderApp {
     });
     this.weatherCalendarView.render();
 
+    this.mealsCalendarView = new MealsCalendarView(mealsEl, this.data, {
+      onShowLocationOnMap: (target) => {
+        this.switchMode('map', false);
+        this.selectOnMap(target.kind, target.id, true);
+      },
+      onOpenTimelineDay: (date) => {
+        this.switchMode('timeline', true);
+        this.timelineView.scrollToDate(date);
+      }
+    });
+    this.mealsCalendarView.render();
+
     this.settingsModal = new SettingsModal({
       onSave: (updated) => {
         this.settings = updated;
@@ -202,6 +219,10 @@ class DownUnderApp {
 
     this.root.querySelector('#nav-weather-btn')?.addEventListener('click', () => {
       this.switchMode('weather', true);
+    });
+
+    this.root.querySelector('#nav-meals-btn')?.addEventListener('click', () => {
+      this.switchMode('meals', true);
     });
 
     this.root.querySelector('#nav-laundry-btn')?.addEventListener('click', () => {
@@ -251,12 +272,13 @@ class DownUnderApp {
     });
   }
 
-  private updateNavActive(which: 'map' | 'timeline' | 'weather' | 'laundry'): void {
+  private updateNavActive(which: 'map' | 'timeline' | 'weather' | 'meals' | 'laundry'): void {
     this.root.querySelector('#nav-map-btn')?.classList.toggle('is-active', which === 'map');
     this.root
       .querySelector('#nav-timeline-btn')
       ?.classList.toggle('is-active', which === 'timeline');
     this.root.querySelector('#nav-weather-btn')?.classList.toggle('is-active', which === 'weather');
+    this.root.querySelector('#nav-meals-btn')?.classList.toggle('is-active', which === 'meals');
     this.root.querySelector('#nav-laundry-btn')?.classList.toggle('is-active', which === 'laundry');
   }
 
@@ -265,10 +287,12 @@ class DownUnderApp {
     const mapWs = this.root.querySelector('#map-workspace')!;
     const tlWs = this.root.querySelector('#timeline-workspace')!;
     const wxWs = this.root.querySelector('#weather-workspace')!;
+    const mealsWs = this.root.querySelector('#meals-workspace')!;
 
     mapWs.classList.toggle('is-active', mode === 'map');
     tlWs.classList.toggle('is-active', mode === 'timeline');
     wxWs.classList.toggle('is-active', mode === 'weather');
+    mealsWs.classList.toggle('is-active', mode === 'meals');
     this.updateNavActive(mode);
 
     if (mode === 'map') {
@@ -276,7 +300,13 @@ class DownUnderApp {
     }
     if (updateHash) {
       const targetHash =
-        mode === 'map' ? '#/map' : mode === 'weather' ? '#/weather' : '#/timeline';
+        mode === 'map'
+          ? '#/map'
+          : mode === 'weather'
+            ? '#/weather'
+            : mode === 'meals'
+              ? '#/meals'
+              : '#/timeline';
       history.replaceState(null, '', targetHash);
     }
   }
@@ -294,6 +324,10 @@ class DownUnderApp {
 
   private handleHashRoute(): void {
     const hash = window.location.hash || '#/map';
+    if (hash.startsWith('#/meals')) {
+      this.switchMode('meals', false);
+      return;
+    }
     if (hash.startsWith('#/weather')) {
       this.switchMode('weather', false);
       return;

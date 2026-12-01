@@ -20,7 +20,21 @@
     "dayEndTime": "9:43 AM",
     "clothingRequirements": [
       "Comfy flight layers"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "on_own",
+        "note": "MCO Airport / morning travel"
+      },
+      "lunch": {
+        "status": "on_own",
+        "note": "Los Angeles"
+      },
+      "dinner": {
+        "status": "on_own",
+        "note": "Los Angeles"
+      }
+    }
   },
   {
     "date": "2027-06-10",
@@ -50,7 +64,21 @@
     "dayEndTime": "Overnight",
     "clothingRequirements": [
       "Long-haul flight layers & warm socks"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "on_own",
+        "note": "Los Angeles"
+      },
+      "lunch": {
+        "status": "on_own",
+        "note": "Los Angeles"
+      },
+      "dinner": {
+        "status": "flight",
+        "note": "LAX / In-flight dinner (NZ 5)"
+      }
+    }
   },
   {
     "date": "2027-06-12",
@@ -87,7 +115,21 @@
     "dayEndTime": "8:30 AM",
     "clothingRequirements": [
       "Clean hiking boots/outdoor gear (NZ biosecurity)"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "flight",
+        "note": "In-flight breakfast (NZ 5)"
+      },
+      "lunch": {
+        "status": "on_own",
+        "note": "Auckland CBD / Viaduct"
+      },
+      "dinner": {
+        "status": "on_own",
+        "note": "Auckland CBD / Queen St"
+      }
+    }
   },
   {
     "date": "2027-06-13",
@@ -117,7 +159,21 @@
     "clothingRequirements": [
       "Comfortable walking shoes",
       "Outdoor winter layers (rainforest & Piha beach)"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "on_own",
+        "note": "Before 8:45 AM pick-up"
+      },
+      "lunch": {
+        "status": "on_own",
+        "note": "Buy en route (PM tea incl.)"
+      },
+      "dinner": {
+        "status": "on_own",
+        "note": "Auckland CBD / Viaduct"
+      }
+    }
   },
   {
     "date": "2027-06-14",
@@ -153,7 +209,21 @@
     "clothingRequirements": [
       "Comfortable walking shoes",
       "Outdoor winter layers (Hobbiton outdoors)"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "on_own",
+        "note": "Quick bite before 6:45 AM"
+      },
+      "lunch": {
+        "status": "excursion",
+        "note": "Hobbiton Party Marquee Buffet"
+      },
+      "dinner": {
+        "status": "on_own",
+        "note": "Rotorua Eat Streat"
+      }
+    }
   },
   {
     "date": "2027-06-15",
@@ -189,7 +259,21 @@
     "clothingRequirements": [
       "Sturdy walking shoes (uneven thermal tracks)",
       "Warm winter evening clothes (Te Pā Tū outdoors)"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "on_own",
+        "note": "Before 8:10 AM pick-up"
+      },
+      "lunch": {
+        "status": "on_own",
+        "note": "Rotorua CBD (1:00–4:10 PM)"
+      },
+      "dinner": {
+        "status": "excursion",
+        "note": "Te Pā Tū 3-Course Hāngī Feast"
+      }
+    }
   },
   {
     "date": "2027-06-16",
@@ -227,7 +311,21 @@
     "dayEndTime": "12:30 PM",
     "clothingRequirements": [
       "Warm South Island winter layers"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "on_own",
+        "note": "Rotorua before 9 AM transfer"
+      },
+      "lunch": {
+        "status": "on_own",
+        "note": "Christchurch Riverside Market"
+      },
+      "dinner": {
+        "status": "on_own",
+        "note": "Christchurch Cathedral Sq"
+      }
+    }
   },
   {
     "date": "2027-06-17",
@@ -256,7 +354,21 @@
     "dayEndTime": "7:00 PM",
     "clothingRequirements": [
       "Heavy alpine winter jacket, hat & gloves (Mt Cook)"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "on_own",
+        "note": "Early grab-and-go (6 AM bus)"
+      },
+      "lunch": {
+        "status": "excursion",
+        "note": "Mt Cook Coach Picnic Lunch"
+      },
+      "dinner": {
+        "status": "on_own",
+        "note": "Queenstown (after 7 PM)"
+      }
+    }
   },
   {
     "date": "2027-06-18",
@@ -288,7 +400,21 @@
     "dayEndTime": "2:00 PM",
     "clothingRequirements": [
       "Warm jacket & gloves (Skyline summit & Luge)"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "on_own",
+        "note": "Queenstown / Apt kitchen"
+      },
+      "lunch": {
+        "status": "on_own",
+        "note": "Queenstown / Skyline"
+      },
+      "dinner": {
+        "status": "on_own",
+        "note": "Queenstown waterfront"
+      }
+    }
   },
   {
     "date": "2027-06-19",
@@ -317,7 +443,21 @@
       "Warm winter layers",
       "Comfortable shoes",
       "Insect repellent (Milford Sound)"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "on_own",
+        "note": "Early before 7:15 AM coach"
+      },
+      "lunch": {
+        "status": "on_own",
+        "note": "Milford cruise (cashless)"
+      },
+      "dinner": {
+        "status": "on_own",
+        "note": "Queenstown"
+      }
+    }
   },
   {
     "date": "2027-06-20",
@@ -348,7 +488,21 @@
     "dayEndTime": "5:15 PM",
     "clothingRequirements": [
       "Travel layers (Queenstown winter → Sydney mild)"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "on_own",
+        "note": "Queenstown"
+      },
+      "lunch": {
+        "status": "on_own",
+        "note": "Queenstown / ZQN airport"
+      },
+      "dinner": {
+        "status": "flight",
+        "note": "QF 122 meal + Sydney CBD bite"
+      }
+    }
   },
   {
     "date": "2027-06-21",
@@ -371,7 +525,21 @@
     "clothingRequirements": [
       "Light windproof jacket (open-top Big Bus deck)",
       "Walking shoes"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "on_own",
+        "note": "Sydney CBD / Surry Hills"
+      },
+      "lunch": {
+        "status": "on_own",
+        "note": "Bondi / Circular Quay"
+      },
+      "dinner": {
+        "status": "on_own",
+        "note": "Sydney CBD / Chinatown"
+      }
+    }
   },
   {
     "date": "2027-06-22",
@@ -403,7 +571,21 @@
     "clothingRequirements": [
       "Enclosed rubber-soled shoes (BridgeClimb)",
       "No loose items (climb suit provided)"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "on_own",
+        "note": "Sydney CBD / The Rocks"
+      },
+      "lunch": {
+        "status": "on_own",
+        "note": "The Rocks (after 2 PM climb)"
+      },
+      "dinner": {
+        "status": "on_own",
+        "note": "Sydney Harbour / Surry Hills"
+      }
+    }
   },
   {
     "date": "2027-06-23",
@@ -429,7 +611,21 @@
     "dayEndTime": "2:00 PM",
     "clothingRequirements": [
       "Smart casual + light jacket (harbour deck breeze)"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "on_own",
+        "note": "Sydney CBD"
+      },
+      "lunch": {
+        "status": "excursion",
+        "note": "Harbour Cruise 2-Course Lunch"
+      },
+      "dinner": {
+        "status": "on_own",
+        "note": "Sydney CBD / Darlinghurst"
+      }
+    }
   },
   {
     "date": "2027-06-24",
@@ -460,7 +656,21 @@
     "dayEndTime": "1:15 PM",
     "clothingRequirements": [
       "Light tropical layers (Sydney → Cairns warmth)"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "on_own",
+        "note": "SYD airport (9:35 AM flight)"
+      },
+      "lunch": {
+        "status": "flight",
+        "note": "QF 922 snack + Cairns Esplanade"
+      },
+      "dinner": {
+        "status": "on_own",
+        "note": "Cairns Esplanade / Night Mkt"
+      }
+    }
   },
   {
     "date": "2027-06-25",
@@ -490,7 +700,21 @@
       "Swimwear & towel",
       "SPF 30+ water-resistant sunscreen",
       "Hat & sunglasses (Reef Magic)"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "hotel",
+        "note": "Pacific Hotel Full Breakfast"
+      },
+      "lunch": {
+        "status": "excursion",
+        "note": "Reef Magic Tropical Buffet"
+      },
+      "dinner": {
+        "status": "on_own",
+        "note": "Cairns Esplanade / Marina"
+      }
+    }
   },
   {
     "date": "2027-06-26",
@@ -524,7 +748,21 @@
     "dayEndTime": "12:57 PM",
     "clothingRequirements": [
       "Casual tropical clothes & comfortable shoes (Hartley's)"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "excursion",
+        "note": "Hartley's Koala Breakfast (+Hotel)"
+      },
+      "lunch": {
+        "status": "on_own",
+        "note": "Cairns Esplanade (after 1 PM)"
+      },
+      "dinner": {
+        "status": "on_own",
+        "note": "Cairns Waterfront"
+      }
+    }
   },
   {
     "date": "2027-06-27",
@@ -563,7 +801,21 @@
     "clothingRequirements": [
       "Long pants & enclosed shoes (Field of Light dune/wildlife)",
       "Warm jacket for desert night"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "hotel",
+        "note": "Pacific Hotel (ask for early box)"
+      },
+      "lunch": {
+        "status": "on_own",
+        "note": "Ayers Rock Resort cafes"
+      },
+      "dinner": {
+        "status": "excursion",
+        "note": "Field of Light 3-Course Buffet"
+      }
+    }
   },
   {
     "date": "2027-06-28",
@@ -610,7 +862,21 @@
       "Warm pre-dawn & night layers",
       "Sturdy walking shoes & sun hat",
       "1L water bottle (Kata Tjuta)"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "excursion",
+        "note": "Desert Awakenings Sunrise"
+      },
+      "lunch": {
+        "status": "on_own",
+        "note": "Ayers Rock Resort (10:30–1:30)"
+      },
+      "dinner": {
+        "status": "excursion",
+        "note": "Wintjiri Wiru Gourmet Hamper"
+      }
+    }
   },
   {
     "date": "2027-06-29",
@@ -641,7 +907,21 @@
     "dayEndTime": "4:00 PM",
     "clothingRequirements": [
       "Warm Melbourne winter coat (Outback → Victoria)"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "on_own",
+        "note": "Ayers Rock Resort"
+      },
+      "lunch": {
+        "status": "on_own",
+        "note": "AYQ airport / JQ 665 onboard"
+      },
+      "dinner": {
+        "status": "on_own",
+        "note": "Melbourne Southbank"
+      }
+    }
   },
   {
     "date": "2027-06-30",
@@ -668,7 +948,21 @@
     "clothingRequirements": [
       "Warm, windproof & waterproof jacket (winter Phillip Island)",
       "Walking shoes"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "on_own",
+        "note": "Melbourne Southbank / CBD"
+      },
+      "lunch": {
+        "status": "on_own",
+        "note": "Southbank / Eureka Tower"
+      },
+      "dinner": {
+        "status": "on_own",
+        "note": "Penguin Parade Cafe / Southbank"
+      }
+    }
   },
   {
     "date": "2027-07-01",
@@ -688,7 +982,21 @@
     "dayStartTime": "Free Day",
     "clothingRequirements": [
       "Warm winter city layers & walking shoes"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "on_own",
+        "note": "Melbourne coffee laneways"
+      },
+      "lunch": {
+        "status": "on_own",
+        "note": "Queen Victoria Market / CBD"
+      },
+      "dinner": {
+        "status": "on_own",
+        "note": "Melbourne Farewell Dinner"
+      }
+    }
   },
   {
     "date": "2027-07-02",
@@ -719,6 +1027,20 @@
     "dayEndTime": "6:49 PM",
     "clothingRequirements": [
       "Comfy long-haul flight layers"
-    ]
+    ],
+    "mealPlan": {
+      "breakfast": {
+        "status": "on_own",
+        "note": "Southbank / MEL airport"
+      },
+      "lunch": {
+        "status": "flight",
+        "note": "In-flight meals (Delta DL 12)"
+      },
+      "dinner": {
+        "status": "flight",
+        "note": "LAX layover / Delta DL 867"
+      }
+    }
   }
 ]

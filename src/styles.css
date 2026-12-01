@@ -365,7 +365,8 @@ body {
 
 .map-workspace,
 .timeline-workspace,
-.weather-workspace {
+.weather-workspace,
+.meals-workspace {
   display: none;
   position: absolute;
   inset: 0;
@@ -373,7 +374,8 @@ body {
 
 .map-workspace.is-active,
 .timeline-workspace.is-active,
-.weather-workspace.is-active {
+.weather-workspace.is-active,
+.meals-workspace.is-active {
   display: block;
 }
 
@@ -1922,4 +1924,177 @@ body {
   .cal-cell {
     min-height: auto;
   }
+}
+
+/* Meals, Tours & Dining Calendar Workspace */
+.meals-workspace {
+  overflow-y: auto;
+  background: var(--bg-canvas);
+}
+
+.stat-warn {
+  color: var(--accent-bus);
+}
+
+.meals-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.55rem 0.85rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.meals-focus-toggle {
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.meal-rows-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
+}
+
+.meal-row {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.32rem 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  transition: opacity 0.16s ease;
+}
+
+.cal-grid.is-focus-own .meal-status-hotel,
+.cal-grid.is-focus-own .meal-status-excursion,
+.cal-grid.is-focus-own .meal-status-flight {
+  opacity: 0.32;
+}
+
+.cal-grid.is-focus-own .meal-status-on_own {
+  border-color: var(--accent-bus);
+}
+
+.meal-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
+}
+
+.meal-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.meal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.meal-badge-hotel {
+  background: var(--accent-good-soft);
+  color: var(--accent-good);
+}
+
+.meal-badge-tour {
+  background: var(--accent-teal-soft);
+  color: var(--accent-teal);
+}
+
+.meal-badge-flight {
+  background: var(--bg-hover);
+  color: var(--ink-secondary);
+}
+
+.meal-badge-own {
+  background: var(--accent-bus-soft);
+  color: var(--accent-bus);
+}
+
+.meal-note {
+  font-size: 0.7rem;
+  color: var(--ink-secondary);
+  line-height: 1.25;
+}
+
+.cov-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.cov-pill {
+  font-size: 0.67rem;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  line-height: 1.2;
+}
+
+.cov-flight {
+  background: var(--accent-teal-soft);
+  color: var(--accent-teal);
+}
+
+.cov-tour {
+  background: var(--accent-good-soft);
+  color: var(--accent-good);
+}
+
+.cov-transfer {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+}
+
+.cov-own {
+  background: var(--accent-warn-soft);
+  color: var(--accent-warn);
+}
+
+.dining-links-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-top: 0.3rem;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.dining-links-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.dining-ext-link {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent-teal);
+  text-decoration: none;
+  line-height: 1.25;
+}
+
+.dining-ext-link:hover {
+  text-decoration: underline;
 }

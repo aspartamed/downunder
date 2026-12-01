@@ -5,7 +5,10 @@
     "name": "Los Angeles",
     "region": "California",
     "country": "USA",
-    "coords": [33.9416, -118.4085],
+    "coords": [
+      33.9416,
+      -118.4085
+    ],
     "arrivalDate": "2027-06-09",
     "departureDate": "2027-06-10",
     "timezone": "America/Los_Angeles",
@@ -21,7 +24,17 @@
     },
     "prevLegId": "flight:dl-0484",
     "nextLegId": "flight:nz-5",
-    "officialTourismUrl": "https://www.discoverlosangeles.com/"
+    "officialTourismUrl": "https://www.discoverlosangeles.com/",
+    "diningLinks": [
+      {
+        "label": "Restaurants near LAX (Maps)",
+        "url": "https://www.google.com/maps/search/best+restaurants+near+LAX+Los+Angeles/"
+      },
+      {
+        "label": "Eater LA Dining Guide",
+        "url": "https://la.eater.com/"
+      }
+    ]
   },
   {
     "id": "auckland",
@@ -29,7 +42,10 @@
     "name": "Auckland",
     "region": "North Island",
     "country": "New Zealand",
-    "coords": [-36.8485, 174.7633],
+    "coords": [
+      -36.8485,
+      174.7633
+    ],
     "arrivalDate": "2027-06-12",
     "departureDate": "2027-06-14",
     "timezone": "Pacific/Auckland",
@@ -50,7 +66,21 @@
     },
     "prevLegId": "flight:nz-5",
     "nextLegId": "transit:bus-akl-rot",
-    "officialTourismUrl": "https://www.aucklandnz.com/"
+    "officialTourismUrl": "https://www.aucklandnz.com/",
+    "diningLinks": [
+      {
+        "label": "Near Adina Queen St (Maps)",
+        "url": "https://www.google.com/maps/search/restaurants+near+171+Queen+Street+Auckland/"
+      },
+      {
+        "label": "Viaduct Harbour Dining",
+        "url": "https://www.viaduct.co.nz/eat-and-drink/"
+      },
+      {
+        "label": "Auckland Eat & Drink",
+        "url": "https://www.aucklandnz.com/eat-drink"
+      }
+    ]
   },
   {
     "id": "rotorua",
@@ -58,7 +88,10 @@
     "name": "Rotorua",
     "region": "Bay of Plenty",
     "country": "New Zealand",
-    "coords": [-38.1368, 176.2497],
+    "coords": [
+      -38.1368,
+      176.2497
+    ],
     "arrivalDate": "2027-06-14",
     "departureDate": "2027-06-16",
     "timezone": "Pacific/Auckland",
@@ -80,7 +113,17 @@
     },
     "prevLegId": "transit:bus-akl-rot",
     "nextLegId": "flight:nz-5785",
-    "officialTourismUrl": "https://www.rotoruanz.com/"
+    "officialTourismUrl": "https://www.rotoruanz.com/",
+    "diningLinks": [
+      {
+        "label": "Eat Streat Rotorua",
+        "url": "https://www.rotoruanz.com/eat-drink"
+      },
+      {
+        "label": "Near Regent of Rotorua (Maps)",
+        "url": "https://www.google.com/maps/search/restaurants+near+1191+Pukaki+Street+Rotorua/"
+      }
+    ]
   },
   {
     "id": "christchurch",
@@ -88,7 +131,10 @@
     "name": "Christchurch",
     "region": "Canterbury",
     "country": "New Zealand",
-    "coords": [-43.5321, 172.6362],
+    "coords": [
+      -43.5321,
+      172.6362
+    ],
     "arrivalDate": "2027-06-16",
     "departureDate": "2027-06-17",
     "timezone": "Pacific/Auckland",
@@ -109,7 +155,17 @@
     },
     "prevLegId": "flight:nz-5785",
     "nextLegId": "transit:bus-chc-zqn",
-    "officialTourismUrl": "https://www.christchurchnz.com/"
+    "officialTourismUrl": "https://www.christchurchnz.com/",
+    "diningLinks": [
+      {
+        "label": "Riverside Market",
+        "url": "https://www.riverside.nz/"
+      },
+      {
+        "label": "Near Cathedral Sq (Maps)",
+        "url": "https://www.google.com/maps/search/restaurants+near+14+Cathedral+Square+Christchurch/"
+      }
+    ]
   },
   {
     "id": "queenstown",
@@ -117,7 +173,10 @@
     "name": "Queenstown",
     "region": "Otago",
     "country": "New Zealand",
-    "coords": [-45.0312, 168.6626],
+    "coords": [
+      -45.0312,
+      168.6626
+    ],
     "arrivalDate": "2027-06-17",
     "departureDate": "2027-06-20",
     "timezone": "Pacific/Auckland",
@@ -138,7 +197,17 @@
     },
     "prevLegId": "transit:bus-chc-zqn",
     "nextLegId": "flight:qf-122",
-    "officialTourismUrl": "https://www.queenstownnz.co.nz/"
+    "officialTourismUrl": "https://www.queenstownnz.co.nz/",
+    "diningLinks": [
+      {
+        "label": "Queenstown Eat & Drink",
+        "url": "https://www.queenstownnz.co.nz/things-to-do/food-and-wine/"
+      },
+      {
+        "label": "Waterfront Restaurants (Maps)",
+        "url": "https://www.google.com/maps/search/best+restaurants+Queenstown+New+Zealand/"
+      }
+    ]
   },
   {
     "id": "sydney",
@@ -146,7 +215,10 @@
     "name": "Sydney",
     "region": "New South Wales",
     "country": "Australia",
-    "coords": [-33.8688, 151.2093],
+    "coords": [
+      -33.8688,
+      151.2093
+    ],
     "arrivalDate": "2027-06-20",
     "departureDate": "2027-06-24",
     "timezone": "Australia/Sydney",
@@ -167,7 +239,21 @@
     },
     "prevLegId": "flight:qf-122",
     "nextLegId": "flight:qf-922",
-    "officialTourismUrl": "https://www.sydney.com/"
+    "officialTourismUrl": "https://www.sydney.com/",
+    "diningLinks": [
+      {
+        "label": "Near Vibe Hotel CBD (Maps)",
+        "url": "https://www.google.com/maps/search/best+restaurants+near+111+Goulburn+Street+Sydney/"
+      },
+      {
+        "label": "The Rocks & Circular Quay",
+        "url": "https://www.therocks.com/eat-drink"
+      },
+      {
+        "label": "Broadsheet Sydney Food",
+        "url": "https://www.broadsheet.com.au/sydney/food-and-drink"
+      }
+    ]
   },
   {
     "id": "cairns",
@@ -175,7 +261,10 @@
     "name": "Cairns",
     "region": "Queensland",
     "country": "Australia",
-    "coords": [-16.9186, 145.7781],
+    "coords": [
+      -16.9186,
+      145.7781
+    ],
     "arrivalDate": "2027-06-24",
     "departureDate": "2027-06-27",
     "timezone": "Australia/Brisbane",
@@ -196,7 +285,17 @@
     },
     "prevLegId": "flight:qf-922",
     "nextLegId": "flight:qf-1963",
-    "officialTourismUrl": "https://www.tropicalnorthqueensland.org.au/"
+    "officialTourismUrl": "https://www.tropicalnorthqueensland.org.au/",
+    "diningLinks": [
+      {
+        "label": "Cairns Esplanade Dining (Maps)",
+        "url": "https://www.google.com/maps/search/restaurants+near+45+Esplanade+Cairns/"
+      },
+      {
+        "label": "Cairns Food & Drink Guide",
+        "url": "https://www.tropicalnorthqueensland.org.au/things-to-do/food-and-drink/"
+      }
+    ]
   },
   {
     "id": "uluru",
@@ -204,7 +303,10 @@
     "name": "Uluru (Ayers Rock)",
     "region": "Northern Territory",
     "country": "Australia",
-    "coords": [-25.2406, 130.9889],
+    "coords": [
+      -25.2406,
+      130.9889
+    ],
     "arrivalDate": "2027-06-27",
     "departureDate": "2027-06-29",
     "timezone": "Australia/Darwin",
@@ -226,7 +328,17 @@
     },
     "prevLegId": "flight:qf-1963",
     "nextLegId": "flight:jq-665",
-    "officialTourismUrl": "https://parksaustralia.gov.au/uluru/"
+    "officialTourismUrl": "https://parksaustralia.gov.au/uluru/",
+    "diningLinks": [
+      {
+        "label": "Ayers Rock Resort Dining",
+        "url": "https://www.ayersrockresort.com.au/dining"
+      },
+      {
+        "label": "Yulara Restaurants (Maps)",
+        "url": "https://www.google.com/maps/search/restaurants+Ayers+Rock+Resort+Yulara/"
+      }
+    ]
   },
   {
     "id": "melbourne",
@@ -234,7 +346,10 @@
     "name": "Melbourne",
     "region": "Victoria",
     "country": "Australia",
-    "coords": [-37.8136, 144.9631],
+    "coords": [
+      -37.8136,
+      144.9631
+    ],
     "arrivalDate": "2027-06-29",
     "departureDate": "2027-07-02",
     "timezone": "Australia/Melbourne",
@@ -255,6 +370,20 @@
     },
     "prevLegId": "flight:jq-665",
     "nextLegId": "flight:dl-0012",
-    "officialTourismUrl": "https://www.visitmelbourne.com/"
+    "officialTourismUrl": "https://www.visitmelbourne.com/",
+    "diningLinks": [
+      {
+        "label": "Southbank & Crown (Maps)",
+        "url": "https://www.google.com/maps/search/best+restaurants+near+8+Whiteman+Street+Southbank+Melbourne/"
+      },
+      {
+        "label": "Queen Victoria Market",
+        "url": "https://qvm.com.au/"
+      },
+      {
+        "label": "Broadsheet Melbourne Food",
+        "url": "https://www.broadsheet.com.au/melbourne/food-and-drink"
+      }
+    ]
   }
 ]
