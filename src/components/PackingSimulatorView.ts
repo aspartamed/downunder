@@ -807,9 +807,10 @@ export class PackingSimulatorView {
           </div>`
         : `<div class="tile-qty-bar">
             <button type="button" class="tile-qty-btn is-plus" data-pack-one="${escapeHtml(activeItem.id)}" title="Pack 1">+1</button>
+            <button type="button" class="tile-qty-btn" data-clone-to-suitcase="${escapeHtml(stack.key)}|${escapeHtml(activeItem.id)}" title="Pack a new color-variant copy into Suitcase">+🎨</button>
             ${
               stack.items.length > 1
-                ? `<button type="button" class="tile-qty-btn is-all" data-pack-stack="${escapeHtml(stack.key)}" title="Pack all ${stack.items.length} ${escapeHtml(stack.title)}">All (${stack.items.length})</button>`
+                ? `<button type="button" class="tile-qty-btn is-all" data-pack-stack="${escapeHtml(stack.key)}" title="Pack all ${stack.items.length} ${escapeHtml(stack.title)}">All</button>`
                 : ''
             }
           </div>`;
@@ -1735,6 +1736,21 @@ export class PackingSimulatorView {
       URL.revokeObjectURL(url);
     });
 
+    const CLONE_PALETTE = [
+      '#264653',
+      '#2A9D8F',
+      '#457B9D',
+      '#588157',
+      '#6B7280',
+      '#7F2A3C',
+      '#C85A32',
+      '#374151',
+      '#1D3557',
+      '#4A5568',
+      '#9B2C2C',
+      '#0F766E'
+    ];
+
     this.container
       .querySelector<HTMLFormElement>('#add-suitcase-item-form')
       ?.addEventListener('submit', (e) => {
@@ -1749,12 +1765,13 @@ export class PackingSimulatorView {
 
         for (let k = 0; k < qty; k++) {
           const id = `item-${Date.now()}-${k}-${Math.random().toString(36).slice(2, 6)}`;
+          const variantColor = k === 0 ? color : CLONE_PALETTE[(k - 1) % CLONE_PALETTE.length];
           this.state.items.push({
             id,
             name: qty > 1 ? `${name} #${k + 1}` : name,
             category,
             shape: defaultShapeForCategory(category),
-            color,
+            color: variantColor,
             maxWears: noRewear ? 1 : 3,
             noRewear,
             warmth: category === 'outerwear' ? 4 : category === 'thermals' ? 3 : category === 'tops' || category === 'bottoms' ? 2 : 0,
@@ -1814,6 +1831,32 @@ export class PackingSimulatorView {
       });
     });
 
+    // Clone a fresh color-variant copy directly from Closet into Suitcase
+    const cloneVariantIntoSuitcase = (stackKey: string, templateId: string) => {
+      const tpl = this.state.items.find((i) => i.id === templateId);
+      if (!tpl) return;
+      const sameCount = this.state.items.filter((i) => stackGroupMeta(i).key === stackKey).length;
+      const nextColor = CLONE_PALETTE[sameCount % CLONE_PALETTE.length];
+      const meta = stackGroupMeta(tpl);
+      this.state.items.push({
+        ...tpl,
+        id: `${tpl.shape}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        name: `${meta.title} #${sameCount + 1}`,
+        color: nextColor,
+        packed: true
+      });
+    };
+
+    this.container.querySelectorAll<HTMLElement>('[data-clone-to-suitcase]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const [stackKey, templateId] = btn.dataset.cloneToSuitcase!.split('|');
+        cloneVariantIntoSuitcase(stackKey, templateId);
+        this.saveState();
+        this.render();
+      });
+    });
+
     // Unpack 1 from Suitcase
     this.container.querySelectorAll<HTMLElement>('[data-unpack-one]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
@@ -1826,8 +1869,7 @@ export class PackingSimulatorView {
       });
     });
 
-    // Pack 1 more into Suitcase (pulls from Closet if available, or clones a fresh copy)
-    const CLONE_PALETTE = ['#264653', '#2A9D8F', '#457B9D', '#588157', '#6B7280', '#7F2A3C', '#C85A32', '#374151', '#1D3557', '#4A5568'];
+    // Pack 1 more into Suitcase (pulls from Closet if available, or clones a fresh color variant)
     this.container.querySelectorAll<HTMLElement>('[data-pack-more]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1838,18 +1880,7 @@ export class PackingSimulatorView {
         if (fromCloset) {
           fromCloset.packed = true;
         } else {
-          const tpl = this.state.items.find((i) => i.id === templateId);
-          if (!tpl) return;
-          const sameCount = this.state.items.filter((i) => stackGroupMeta(i).key === stackKey).length;
-          const nextColor = CLONE_PALETTE[sameCount % CLONE_PALETTE.length];
-          const meta = stackGroupMeta(tpl);
-          this.state.items.push({
-            ...tpl,
-            id: `${tpl.shape}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-            name: `${meta.title} #${sameCount + 1}`,
-            color: nextColor,
-            packed: true
-          });
+          cloneVariantIntoSuitcase(stackKey, templateId);
         }
         this.saveState();
         this.render();
