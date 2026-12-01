@@ -1567,19 +1567,25 @@ export class PackingSimulatorView {
         .map(
           (g) => `
             <div class="checklist-group">
-              <h4>${escapeHtml(g.categoryLabel)} (${g.entries.length})</h4>
+              <h4>${escapeHtml(g.categoryLabel)} (${g.totalItems})</h4>
               <ul class="checklist-ul">
                 ${g.entries
-                  .map(({ item, wears }) => {
-                    const checked = this.checkedChecklistIds.has(item.id);
+                  .map((e) => {
+                    const checked = this.checkedChecklistIds.has(e.key);
+                    const metaText =
+                      e.usedCount === 0
+                        ? 'Unused'
+                        : e.unusedCount > 0
+                          ? `${e.usedCount} used · ${e.unusedCount} extra`
+                          : `worn ${e.totalWears}x`;
                     return `
-                      <li class="checklist-li ${checked ? 'is-checked' : ''} ${wears === 0 ? 'is-unused-line' : ''}">
+                      <li class="checklist-li ${checked ? 'is-checked' : ''} ${e.usedCount === 0 ? 'is-unused-line' : ''}">
                         <label>
-                          <input type="checkbox" data-check-item="${escapeHtml(item.id)}" ${checked ? 'checked' : ''} />
-                          <span>${escapeHtml(item.name)}</span>
+                          <input type="checkbox" data-check-item="${escapeHtml(e.key)}" ${checked ? 'checked' : ''} />
+                          <span><strong>${e.count}</strong> ${escapeHtml(e.label)}</span>
                         </label>
-                        <span class="mono-text tiny-text ${wears === 0 ? 'stat-warn' : 'muted-text'}">
-                          ${wears === 0 ? 'Unused (0x)' : `worn ${wears}x`}
+                        <span class="mono-text tiny-text ${e.unusedCount > 0 ? 'stat-warn' : 'muted-text'}">
+                          ${metaText}
                         </span>
                       </li>
                     `;

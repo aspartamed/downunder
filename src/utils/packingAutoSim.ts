@@ -626,9 +626,63 @@ const CHECKLIST_CATEGORIES: { id: PackingItem['category']; label: string }[] = [
   { id: 'footwear_gear', label: 'Shoes & Gear' }
 ];
 
+export interface ChecklistLineEntry {
+  key: string;
+  label: string;
+  count: number;
+  usedCount: number;
+  unusedCount: number;
+  totalWears: number;
+}
+
+function genericGarmentName(shape: GarmentShape, count: number): string {
+  const plural = count !== 1;
+  switch (shape) {
+    case 'tee':
+      return plural ? 'Short-Sleeve T-Shirts' : 'Short-Sleeve T-Shirt';
+    case 'longsleeve':
+      return plural ? 'Long-Sleeve Shirts' : 'Long-Sleeve Shirt';
+    case 'dressy':
+      return plural ? 'Dressy Shirts' : 'Dressy Shirt';
+    case 'pants':
+      return 'Pants';
+    case 'waterproof_pants':
+      return 'Waterproof Pants';
+    case 'shorts':
+      return 'Shorts';
+    case 'sleep_pants':
+      return 'Sleep Pants';
+    case 'swimsuit':
+      return 'Swim Trunks';
+    case 'puffer':
+      return plural ? 'Puffer Jackets' : 'Puffer Jacket';
+    case 'rain_jacket':
+      return plural ? 'Rain Jackets' : 'Rain Jacket';
+    case 'fleece':
+      return plural ? 'Fleece Midlayers' : 'Fleece Midlayer';
+    case 'thermal_top':
+      return plural ? 'Thermal Base Tops' : 'Thermal Base Top';
+    case 'thermal_bottom':
+      return 'Thermal Leggings';
+    case 'underwear':
+      return 'Underwear';
+    case 'socks':
+      return plural ? 'Pairs of Socks' : 'Pair of Socks';
+    case 'shoes':
+      return plural ? 'Pairs of Walking Shoes' : 'Pair of Walking Shoes';
+    case 'sandals':
+      return plural ? 'Pairs of Sandals' : 'Pair of Sandals';
+    case 'beanie':
+      return plural ? 'Beanies & Gloves' : 'Beanie & Gloves';
+    case 'sunhat':
+      return plural ? 'Sun Hats' : 'Sun Hat';
+  }
+}
+
 export function groupChecklistItems(report: AutoSimReport): {
   categoryLabel: string;
-  entries: { item: PackingItem; wears: number }[];
+  totalItems: number;
+  entries: ChecklistLineEntry[];
 }[] {
   const wearMap = new Map<string, number>();
   report.usedItems.forEach((u) => wearMap.set(u.item.id, u.wears));
@@ -637,29 +691,62 @@ export function groupChecklistItems(report: AutoSimReport): {
     ...report.unusedItems
   ];
 
-  return CHECKLIST_CATEGORIES.map((cat) => ({
-    categoryLabel: cat.label,
-    entries: allPacked
-      .filter((i) => i.category === cat.id)
-      .map((item) => ({ item, wears: wearMap.get(item.id) ?? 0 }))
-      .sort((a, b) => b.wears - a.wears || a.item.name.localeCompare(b.item.name))
-  })).filter((g) => g.entries.length > 0);
+  return CHECKLIST_CATEGORIES.map((cat) => {
+    const catItems = allPacked.filter((i) => i.category === cat.id);
+    const byShape = new Map<GarmentShape, PackingItem[]>();
+    catItems.forEach((item) => {
+      const arr = byShape.get(item.shape) ?? [];
+      arr.push(item);
+      byShape.set(item.shape, arr);
+    });
+
+    const entries: ChecklistLineEntry[] = [...byShape.entries()]
+      .map(([shape, list]) => {
+        let totalWears = 0;
+        let usedCount = 0;
+        list.forEach((i) => {
+          const w = wearMap.get(i.id) ?? 0;
+          totalWears += w;
+          if (w > 0) usedCount++;
+        });
+        return {
+          key: `${cat.id}:${shape}`,
+          label: genericGarmentName(shape, list.length),
+          count: list.length,
+          usedCount,
+          unusedCount: list.length - usedCount,
+          totalWears
+        };
+      })
+      .sort((a, b) => b.totalWears - a.totalWears || a.label.localeCompare(b.label));
+
+    return {
+      categoryLabel: cat.label,
+      totalItems: catItems.length,
+      entries
+    };
+  }).filter((g) => g.entries.length > 0);
 }
 
 export function formatAutoSimChecklistText(report: AutoSimReport): string {
   const lines: string[] = [
     `NZ & Australia 2027 Packing Checklist`,
-    `Grade: ${report.grade} | Bag: ${report.luggageTier.label} (${report.totalPacked} items, ${report.volumePoints} vol pts)`,
+    `Grade: ${report.grade} | Bag: ${report.luggageTier.label} (${report.totalPacked} items)`,
     `Laundry Washes: ${report.washDaysUsed} (max ${report.maxDaysBetweenWashes} days between washes)`,
     ''
   ];
 
   const groups = groupChecklistItems(report);
   for (const g of groups) {
-    lines.push(`=== ${g.categoryLabel.toUpperCase()} (${g.entries.length}) ===`);
-    for (const { item, wears } of g.entries) {
-      const tag = wears === 0 ? ' [UNUSED - optional]' : ` (worn ${wears}x)`;
-      lines.push(`[ ] ${item.name}${tag}`);
+    lines.push(`=== ${g.categoryLabel.toUpperCase()} ===`);
+    for (const e of g.entries) {
+      const note =
+        e.usedCount === 0
+          ? ' [unused]'
+          : e.unusedCount > 0
+            ? ` (${e.usedCount} used, ${e.unusedCount} extra)`
+            : '';
+      lines.push(`[ ] ${e.count} ${e.label}${note}`);
     }
     lines.push('');
   }
