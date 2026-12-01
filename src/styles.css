@@ -2660,3 +2660,460 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Drag-and-Drop Packing Game & Day-by-Day Wizard */
+.wizard-stage-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.65rem 0.9rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.wizard-steps {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.wizard-step-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wizard-step-btn.is-active {
+  background: var(--accent-teal);
+  color: #ffffff;
+  border-color: var(--accent-teal);
+}
+
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 0.72rem;
+}
+
+.wizard-arrow {
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.pack-toast {
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: var(--accent-danger-soft);
+  border: 1px solid var(--accent-danger);
+  color: var(--accent-danger);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.pack-cat-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.pack-cat-tabs.compact .filter-chip {
+  padding: 0.25rem 0.55rem;
+  font-size: 0.78rem;
+}
+
+.pack-stage-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+.drop-column {
+  background: var(--bg-surface);
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 460px;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.drop-column.suitcase-zone {
+  border-color: var(--accent-teal);
+}
+
+.drop-column.is-drag-over,
+.outfit-drop-zone.is-drag-over {
+  border-color: var(--accent-teal);
+  background: var(--accent-teal-soft);
+  box-shadow: 0 0 0 2px var(--accent-teal);
+}
+
+.drop-col-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.drop-col-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.drop-col-head p {
+  margin: 0.15rem 0 0;
+}
+
+.drag-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  max-height: 560px;
+  overflow-y: auto;
+  padding-right: 0.2rem;
+}
+
+.drag-cloth-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.48rem 0.65rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  cursor: grab;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.drag-cloth-card:hover {
+  border-color: var(--accent-teal);
+  transform: translateY(-1px);
+}
+
+.drag-cloth-card.is-dragging,
+.wardrobe-card.is-dragging {
+  opacity: 0.45;
+  cursor: grabbing;
+}
+
+.drag-card-main {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.drag-handle {
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  user-select: none;
+}
+
+.drag-card-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  font-size: 0.82rem;
+  min-width: 0;
+}
+
+.drag-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.drop-empty-hint {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+}
+
+/* Wizard Day Strip & Stage 2 */
+.wiz-day-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.55rem 0.75rem;
+}
+
+.wiz-day-pills {
+  flex: 1;
+  display: flex;
+  gap: 0.3rem;
+  overflow-x: auto;
+  padding: 2px 0;
+}
+
+.wiz-day-pill {
+  min-width: 34px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.wiz-day-pill.is-dressed {
+  background: var(--accent-good-soft);
+  color: var(--accent-good);
+  border-color: rgba(37, 112, 80, 0.35);
+}
+
+.wiz-day-pill.has-dirty {
+  background: var(--accent-danger-soft);
+  color: var(--accent-danger);
+  border-color: var(--accent-danger);
+}
+
+.wiz-day-pill.is-current {
+  background: var(--accent-teal);
+  color: #ffffff;
+  border-color: var(--accent-teal);
+}
+
+.wiz-pill-wash {
+  font-size: 0.68rem;
+}
+
+.wizard-workspace-grid {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.wizard-wardrobe-col {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-height: 620px;
+}
+
+.wardrobe-card-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  padding-right: 0.2rem;
+}
+
+.wardrobe-card {
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  cursor: grab;
+  font-size: 0.8rem;
+}
+
+.wardrobe-card.ward-clean {
+  border-left: 3px solid var(--accent-good);
+}
+
+.wardrobe-card.ward-rewear {
+  border-left: 3px solid var(--accent-teal);
+}
+
+.wardrobe-card.ward-dirty {
+  border-left: 3px solid var(--accent-danger);
+  background: var(--accent-danger-soft);
+}
+
+.wardrobe-card.ward-locked {
+  border-left: 3px solid var(--accent-danger);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.wardrobe-card.is-worn-today {
+  box-shadow: inset 0 0 0 1px var(--accent-teal);
+}
+
+.ward-card-top,
+.ward-card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ward-total-badge {
+  padding: 1px 5px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+}
+
+.wizard-drop-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.outfit-drop-zone {
+  background: var(--bg-subtle);
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.85rem;
+  min-height: 86px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.outfit-drop-zone.is-change-recommended {
+  border-color: var(--accent-bus);
+  background: var(--accent-bus-soft);
+}
+
+.slot-drop-placeholder {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  padding: 0.35rem 0;
+}
+
+.wiz-wash-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Bottom Trip Packing & Wear Log */
+.packing-log-section {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.packing-log-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.packing-log-head h2 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+
+.log-table-wrap {
+  overflow-x: auto;
+}
+
+.log-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.log-table th,
+.log-table td {
+  text-align: left;
+  padding: 0.52rem 0.65rem;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.log-table th {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-muted);
+  background: var(--bg-subtle);
+}
+
+.log-row {
+  cursor: pointer;
+}
+
+.log-row:hover {
+  background: var(--bg-subtle);
+}
+
+.log-row.is-active-row {
+  background: var(--accent-teal-soft);
+}
+
+.log-item-tag {
+  display: inline-block;
+  margin: 1px 2px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.72rem;
+}
+
+.log-item-tag.is-dirty {
+  background: var(--accent-danger-soft);
+  border-color: var(--accent-danger);
+  color: var(--accent-danger);
+}
+
+@media (max-width: 960px) {
+  .pack-stage-grid,
+  .wizard-workspace-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wizard-wardrobe-col {
+    max-height: 360px;
+  }
+}

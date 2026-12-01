@@ -268,7 +268,9 @@ export interface PackingItem {
   name: string;
   category: PackingCategory;
   maxWears: number;
+  noRewear?: boolean;
   tempHint?: 'warm' | 'cool' | 'cold' | 'any';
+  packed?: boolean;
 }
 
 export interface DayOutfitPlan {
