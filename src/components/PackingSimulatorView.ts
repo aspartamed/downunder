@@ -13,16 +13,14 @@ import {
   classifyTempBand,
   escapeHtml,
   formatDateShort,
-  formatDayOfWeek,
   formatTemp,
   laundryAvailabilityLabel,
-  TEMP_BANDS,
   type TempBandId,
   type TempBandInfo
 } from '../utils/formatters';
 import { renderCharacterDoll, renderGarmentIcon } from './CharacterSvg';
 
-const STORAGE_KEY = 'downunder_packing_state_v3';
+const STORAGE_KEY = 'downunder_packing_state_v4';
 
 interface StarterPackingFile {
   items: PackingItem[];
@@ -95,11 +93,6 @@ function itemBodyZone(item: PackingItem): BodyZoneTab {
   }
 }
 
-/**
- * Defines which garment shapes are mutually exclusive on the body.
- * Equipping an item in a group automatically swaps out any existing item in that same group
- * (e.g., you can't wear Shorts and Pants at the same time!).
- */
 function exclusiveSlotGroup(shape: GarmentShape): string | null {
   switch (shape) {
     case 'tee':
@@ -129,7 +122,7 @@ function exclusiveSlotGroup(shape: GarmentShape): string | null {
     case 'puffer':
     case 'rain_jacket':
     case 'fleece':
-      return shape; // Can layer Fleece under Puffer or Rain Jacket!
+      return shape;
   }
 }
 
@@ -138,16 +131,16 @@ function stackGroupMeta(item: PackingItem): { key: string; title: string } {
     case 'tee': return { key: 'tee', title: 'T-Shirts' };
     case 'longsleeve': return { key: 'longsleeve', title: 'Long-Sleeves' };
     case 'dressy': return { key: 'dressy', title: 'Dressy Shirt' };
-    case 'pants': return { key: 'pants', title: 'Khaki / Pants' };
+    case 'pants': return { key: 'pants', title: 'Khaki Pants' };
     case 'waterproof_pants': return { key: 'waterproof_pants', title: 'Waterproof Pants' };
     case 'shorts': return { key: 'shorts', title: 'Shorts' };
     case 'sleep_pants': return { key: 'sleep_pants', title: 'Sleep Pants' };
     case 'swimsuit': return { key: 'swimsuit', title: 'Swim Trunks' };
-    case 'puffer': return { key: 'puffer', title: 'Down Puffer' };
+    case 'puffer': return { key: 'puffer', title: 'Puffer Jacket' };
     case 'rain_jacket': return { key: 'rain_jacket', title: 'Rain Jacket' };
     case 'fleece': return { key: 'fleece', title: 'Fleece' };
     case 'thermal_top': return { key: 'thermal_top', title: 'Thermal Top' };
-    case 'thermal_bottom': return { key: 'thermal_bottom', title: 'Thermal Leggings' };
+    case 'thermal_bottom': return { key: 'thermal_bottom', title: 'Thermal Pants' };
     case 'underwear': return { key: 'underwear', title: 'Underwear' };
     case 'socks': return { key: 'socks', title: 'Socks' };
     case 'shoes': return { key: 'shoes', title: 'Shoes' };
@@ -238,19 +231,12 @@ export class PackingSimulatorView {
     if (saved && saved.items.length > 0) {
       this.state = saved;
     } else {
+      // Start fresh — NOT pre-filled — so you dress each day like a game level!
       this.state = this.buildDefaultState();
     }
 
     this.initialized = true;
     await this.loadWeatherBands();
-
-    const anyDressed = Object.values(this.state.days).some(
-      (d) => d.daytime.length > 0 || d.sleep.length > 0
-    );
-    if (!anyDressed) {
-      this.autoDressAllDays();
-    }
-
     this.render();
   }
 
@@ -336,7 +322,7 @@ export class PackingSimulatorView {
         this.toastMessage = null;
         this.render();
       }
-    }, 3200);
+    }, 3000);
   }
 
   private evaluateOutfitHealth(
@@ -348,7 +334,7 @@ export class PackingSimulatorView {
     warmthScore: number;
     targetWarmth: number;
     warnings: string[];
-    slots: { label: string; ok: boolean; required: boolean }[];
+    slots: { icon: string; label: string; ok: boolean; required: boolean }[];
   } {
     const warnings: string[] = [];
     const hasUnderwear = wornItems.some((i) => i.category === 'underwear');
@@ -364,25 +350,24 @@ export class PackingSimulatorView {
     if (mode === 'sleep') {
       const hasSleepBottom = wornItems.some((i) => i.category === 'sleepwear' || i.shape === 'shorts');
       const hasSleepTop = wornItems.some((i) => i.shape === 'tee' || i.shape === 'thermal_top' || i.shape === 'longsleeve');
-      if (!hasSleepTop) warnings.push('👕 Pick a T-shirt to sleep in.');
-      if (!hasSleepBottom) warnings.push('🌙 Pick Sleep Pants to sleep in.');
+      if (!hasSleepTop) warnings.push('👕 Pick a T-shirt to sleep in');
+      if (!hasSleepBottom) warnings.push('🌙 Pick Sleep Pants');
       return {
         warmthScore,
         targetWarmth: 3,
         warnings,
         slots: [
-          { label: 'Sleep Tee', ok: hasSleepTop, required: true },
-          { label: 'Sleep Pants', ok: hasSleepBottom, required: true },
-          { label: 'Day Underwear', ok: true, required: false }
+          { icon: '👕', label: 'Tee', ok: hasSleepTop, required: true },
+          { icon: '🌙', label: 'PJs', ok: hasSleepBottom, required: true }
         ]
       };
     }
 
-    if (!hasUnderwear) warnings.push('🩲 Missing Underwear.');
-    if (!hasTop) warnings.push('👕 Missing Shirt.');
-    if (!hasBottom) warnings.push('👖 Missing Pants / Shorts.');
-    if (!shoes) warnings.push('🥾 Missing Shoes.');
-    if (needsSocks && !hasSocks) warnings.push(`🧦 ${shoes?.name || 'Shoes'} require Socks!`);
+    if (!hasUnderwear) warnings.push('🩲 Add Underwear');
+    if (!hasTop) warnings.push('👕 Add a Shirt');
+    if (!hasBottom) warnings.push('👖 Add Pants or Shorts');
+    if (!shoes) warnings.push('🥾 Add Shoes');
+    if (needsSocks && !hasSocks) warnings.push('🧦 These shoes need Socks');
 
     let targetWarmth = 4;
     if (weatherBandId === 'warm') targetWarmth = 2;
@@ -390,12 +375,14 @@ export class PackingSimulatorView {
     else if (weatherBandId === 'cooler') targetWarmth = 6;
     else if (weatherBandId === 'cold') targetWarmth = 9;
 
-    if (weatherBandId === 'cold' && warmthScore < 8) {
-      warnings.push('🥶 Too cold! Add Puffer, Fleece, or Thermals.');
-    } else if (weatherBandId === 'cooler' && warmthScore < 5) {
-      warnings.push('🌬️ Chilly! Add Long-Sleeve or Jacket.');
-    } else if (weatherBandId === 'warm' && warmthScore >= 6) {
-      warnings.push('🥵 Too warm for Puffer/Thermals!');
+    if (hasTop && hasBottom) {
+      if (weatherBandId === 'cold' && warmthScore < 8) {
+        warnings.push('🥶 Too cold! Add Puffer, Fleece, or Thermals');
+      } else if (weatherBandId === 'cooler' && warmthScore < 5) {
+        warnings.push('🌬️ Chilly! Add Long-Sleeve or Jacket');
+      } else if (weatherBandId === 'warm' && warmthScore >= 6) {
+        warnings.push('🥵 Too warm for Puffer/Thermals');
+      }
     }
 
     if (mode === 'daytime') {
@@ -403,10 +390,10 @@ export class PackingSimulatorView {
       const hasRainJacket = wornItems.some((i) => i.waterproof && i.category === 'outerwear');
       const hasSwim = wornItems.some((i) => i.category === 'swim_active');
       if (gearText.includes('waterproof') && !hasRainJacket) {
-        warnings.push('🌧️ Tour recommends Rain Jacket!');
+        warnings.push('🌧️ Rain Jacket recommended today');
       }
       if (gearText.includes('swim') && !hasSwim) {
-        warnings.push('🏊 Swim day — equip Swim Trunks!');
+        warnings.push('🏊 Swim day — wear Swim Trunks');
       }
     }
 
@@ -415,171 +402,20 @@ export class PackingSimulatorView {
       targetWarmth,
       warnings,
       slots: [
-        { label: 'Und', ok: hasUnderwear, required: true },
-        { label: 'Top', ok: hasTop, required: true },
-        { label: 'Legs', ok: hasBottom, required: true },
-        { label: 'Shoes', ok: Boolean(shoes), required: true },
-        { label: 'Socks', ok: !needsSocks || hasSocks, required: needsSocks }
+        { icon: '🩲', label: 'Und', ok: hasUnderwear, required: true },
+        { icon: '👕', label: 'Top', ok: hasTop, required: true },
+        { icon: '👖', label: 'Legs', ok: hasBottom, required: true },
+        { icon: '🥾', label: 'Shoes', ok: Boolean(shoes), required: true },
+        { icon: '🧦', label: 'Socks', ok: !needsSocks || hasSocks, required: needsSocks }
       ]
     };
-  }
-
-  private autoDressSingleDay(dayIdx: number, wearsBefore: Map<string, number>): void {
-    const day = this.data.days[dayIdx];
-    if (!day) return;
-
-    const packed = this.packedItems();
-    const wears = new Map(wearsBefore);
-
-    const pickBest = (
-      predicate: (i: PackingItem) => boolean,
-      preferredHints: string[],
-      excludeIds: Set<string> = new Set()
-    ): PackingItem | null => {
-      const candidates = packed.filter((i) => predicate(i) && !excludeIds.has(i.id));
-      const valid = candidates.filter((item) => !(this.isNoRewear(item) && (wears.get(item.id) ?? 0) >= 1));
-      if (valid.length === 0) return null;
-
-      const scored = valid.map((item) => {
-        const w = wears.get(item.id) ?? 0;
-        const underLimit = w < item.maxWears ? 100 : 0;
-        const hintMatch = preferredHints.includes(item.tempHint || 'any') ? 20 : 0;
-        return { item, score: underLimit + hintMatch - w * 4 };
-      });
-      scored.sort((a, b) => b.score - a.score);
-      return scored[0].item;
-    };
-
-    const recordWear = (id: string) => wears.set(id, (wears.get(id) ?? 0) + 1);
-
-    const plan = this.state.days[day.date] ?? {
-      daytime: [],
-      change: [],
-      sleep: [],
-      washToday: Boolean(this.data.laundryByDate.get(day.date)?.isLaundryDay),
-      changeReason: this.changeDayHints[day.date]
-    };
-
-    const wb = this.weatherByDate.get(day.date);
-    const bandId = wb?.band.id ?? 'cool';
-    const gearText = (day.clothingRequirements ?? []).join(' ').toLowerCase();
-    const isSwimDay = gearText.includes('swim');
-    const isRainDay = gearText.includes('waterproof') || gearText.includes('rain');
-    const isColdDay = bandId === 'cold';
-    const isCoolerDay = bandId === 'cooler';
-    const isWarmDay = bandId === 'warm';
-
-    const daytime: string[] = [];
-    const change: string[] = [];
-    const sleep: string[] = [];
-
-    const und = pickBest((i) => i.category === 'underwear', ['any']);
-    if (und) { daytime.push(und.id); recordWear(und.id); }
-
-    if (isSwimDay) {
-      const swim = pickBest((i) => i.category === 'swim_active', ['warm', 'any']);
-      if (swim) { daytime.push(swim.id); recordWear(swim.id); }
-      const tee = pickBest((i) => i.shape === 'tee', ['warm']);
-      if (tee) { daytime.push(tee.id); recordWear(tee.id); }
-      const sandal = packed.find((i) => i.shape === 'sandals') || packed.find((i) => i.shape === 'shoes');
-      if (sandal) { daytime.push(sandal.id); recordWear(sandal.id); }
-      const sunhat = packed.find((i) => i.shape === 'sunhat');
-      if (sunhat) { daytime.push(sunhat.id); recordWear(sunhat.id); }
-    } else {
-      const top = isWarmDay
-        ? pickBest((i) => i.shape === 'tee', ['warm'])
-        : pickBest((i) => i.shape === 'longsleeve' || i.shape === 'tee', isColdDay ? ['cold', 'cool'] : ['cool', 'any']);
-      if (top) { daytime.push(top.id); recordWear(top.id); }
-
-      const bot = isWarmDay
-        ? pickBest((i) => i.shape === 'shorts', ['warm'])
-        : isRainDay
-          ? pickBest((i) => i.shape === 'waterproof_pants' || i.shape === 'pants', ['cold', 'any'])
-          : pickBest((i) => i.shape === 'pants', ['any']);
-      if (bot) { daytime.push(bot.id); recordWear(bot.id); }
-
-      if (isColdDay) {
-        const thermTop = pickBest((i) => i.shape === 'thermal_top', ['cold']);
-        if (thermTop) { daytime.push(thermTop.id); recordWear(thermTop.id); }
-        const puffer = packed.find((i) => i.shape === 'puffer');
-        if (puffer) { daytime.push(puffer.id); recordWear(puffer.id); }
-        const beanie = packed.find((i) => i.shape === 'beanie');
-        if (beanie) { daytime.push(beanie.id); recordWear(beanie.id); }
-      } else if (isCoolerDay) {
-        const fleece = packed.find((i) => i.shape === 'fleece');
-        if (fleece) { daytime.push(fleece.id); recordWear(fleece.id); }
-      }
-
-      if (isRainDay) {
-        const rain = packed.find((i) => i.shape === 'rain_jacket');
-        if (rain && !daytime.includes(rain.id)) { daytime.push(rain.id); recordWear(rain.id); }
-      }
-
-      const shoes = packed.find((i) => i.shape === 'shoes');
-      if (shoes) {
-        daytime.push(shoes.id);
-        recordWear(shoes.id);
-        if (shoes.requiresSocks) {
-          const sock = pickBest((i) => i.category === 'socks', isColdDay ? ['cold', 'any'] : ['any']);
-          if (sock) { daytime.push(sock.id); recordWear(sock.id); }
-        }
-      }
-    }
-
-    if (plan.changeReason || isSwimDay) {
-      const dressy =
-        packed.find((i) => i.dressy && !daytime.includes(i.id) && (wears.get(i.id) ?? 0) < i.maxWears) ||
-        pickBest((i) => i.category === 'tops', ['any', 'cool'], new Set(daytime));
-      if (dressy) { change.push(dressy.id); recordWear(dressy.id); }
-
-      const khakis = pickBest((i) => i.shape === 'pants', ['any'], new Set(daytime));
-      if (khakis) { change.push(khakis.id); recordWear(khakis.id); }
-
-      const shoes = packed.find((i) => i.shape === 'shoes');
-      if (shoes) change.push(shoes.id);
-    }
-
-    if (day.date !== this.data.meta.endDate) {
-      const sleepTee =
-        pickBest((i) => i.shape === 'tee' && i.name.toLowerCase().includes('sleep'), ['any'], new Set(daytime)) ||
-        pickBest((i) => i.shape === 'tee', ['any'], new Set(daytime));
-      if (sleepTee) { sleep.push(sleepTee.id); recordWear(sleepTee.id); }
-
-      const sleepPants = pickBest((i) => i.category === 'sleepwear', ['any']);
-      if (sleepPants) { sleep.push(sleepPants.id); recordWear(sleepPants.id); }
-    }
-
-    plan.daytime = daytime;
-    plan.change = change;
-    plan.sleep = sleep;
-    this.state.days[day.date] = plan;
-  }
-
-  private autoDressAllDays(): void {
-    const wears = new Map<string, number>();
-    this.data.days.forEach((day, idx) => {
-      this.autoDressSingleDay(idx, wears);
-      const plan = this.state.days[day.date];
-      if (!plan) return;
-      const seenToday = new Set<string>();
-      [...plan.daytime, ...plan.change, ...plan.sleep].forEach((id) => {
-        const item = this.state.items.find((i) => i.id === id);
-        if (item?.category === 'footwear_gear' && seenToday.has(id)) return;
-        seenToday.add(id);
-        wears.set(id, (wears.get(id) ?? 0) + 1);
-      });
-      if (plan.washToday) wears.clear();
-    });
-    this.saveState();
   }
 
   private simulateTrip(): {
     dayResults: DaySimulationResult[];
     totalDirtyAlerts: number;
     totalWashDays: number;
-    dressedDaysCount: number;
     usageCountByItem: Map<string, number>;
-    bandCounts: Record<TempBandId, number>;
   } {
     const itemMap = new Map<string, PackingItem>();
     this.state.items.forEach((i) => itemMap.set(i.id, i));
@@ -587,15 +423,10 @@ export class PackingSimulatorView {
     const wears = new Map<string, number>();
     const usageCountByItem = new Map<string, number>();
     const dayResults: DaySimulationResult[] = [];
-    const bandCounts: Record<TempBandId, number> = { warm: 0, cool: 0, cooler: 0, cold: 0 };
     let totalDirtyAlerts = 0;
     let totalWashDays = 0;
-    let dressedDaysCount = 0;
 
     this.data.days.forEach((day) => {
-      const wb = this.weatherByDate.get(day.date);
-      if (wb) bandCounts[wb.band.id] += 1;
-
       const plan = this.state.days[day.date] ?? {
         daytime: [],
         change: [],
@@ -606,10 +437,6 @@ export class PackingSimulatorView {
       const wearsBeforeDay = new Map(wears);
       let dirtyCount = 0;
       const seenNonConsumableToday = new Set<string>();
-
-      if (plan.daytime.length > 0 || plan.change.length > 0 || plan.sleep.length > 0) {
-        dressedDaysCount++;
-      }
 
       const evalSlot = (ids: string[]): SimulatedWearBadge[] => {
         const out: SimulatedWearBadge[] = [];
@@ -670,90 +497,9 @@ export class PackingSimulatorView {
       });
     });
 
-    return {
-      dayResults,
-      totalDirtyAlerts,
-      totalWashDays,
-      dressedDaysCount,
-      usageCountByItem,
-      bandCounts
-    };
+    return { dayResults, totalDirtyAlerts, totalWashDays, usageCountByItem };
   }
 
-  public render(): void {
-    const sim = this.simulateTrip();
-    const packed = this.packedItems();
-    const unit = this.settings.tempUnit;
-
-    const weatherSummaryPills = TEMP_BANDS.map(
-      (b) =>
-        `<span class="temp-band-pill band-${b.id}" title="${b.label} (${unit === 'F' ? b.rangeF : b.rangeC})">${b.icon} ${sim.bandCounts[b.id]}d</span>`
-    ).join('');
-
-    const toastHtml = this.toastMessage
-      ? `<div class="pack-toast" role="alert">${escapeHtml(this.toastMessage)}</div>`
-      : '';
-
-    let bodyHtml = '';
-    if (this.stage === 'pack') {
-      bodyHtml = this.renderPackStage(sim.usageCountByItem);
-    } else if (this.stage === 'wizard') {
-      bodyHtml = this.renderWizardStage(sim);
-    } else {
-      bodyHtml = this.renderBottomLog(sim);
-    }
-
-    this.container.innerHTML = `
-      <div class="packing-game-viewport stage-${this.stage}">
-        <div class="landscape-mobile-hint">
-          📱 Rotate to <strong>Landscape</strong> for the best full-screen Packing Game board!
-        </div>
-
-        <header class="game-hud-bar">
-          <div class="game-hud-left">
-            <button class="btn btn-step btn-xs" id="game-exit-btn" title="Back to Trip Map">← Trip</button>
-            <div class="game-stage-tabs" role="tablist">
-              <button class="game-tab-btn ${this.stage === 'pack' ? 'is-active' : ''}" id="stage-pack-btn">
-                1. 🧳 Pack (${packed.length})
-              </button>
-              <button class="game-tab-btn ${this.stage === 'wizard' ? 'is-active' : ''}" id="stage-wizard-btn">
-                2. 👕 Dress (D${this.wizardDayIndex + 1})
-              </button>
-              <button class="game-tab-btn ${this.stage === 'log' ? 'is-active' : ''}" id="stage-log-btn">
-                3. 📋 History
-              </button>
-            </div>
-          </div>
-
-          <div class="game-hud-mid">
-            ${weatherSummaryPills}
-            <span class="meta-pill pill-laundry">🧺 ${sim.totalWashDays}</span>
-            <span class="meta-pill ${sim.totalDirtyAlerts > 0 ? 'pill-danger' : 'pill-good'}">
-              ${sim.totalDirtyAlerts > 0 ? `⚠️ ${sim.totalDirtyAlerts}` : '✓ 0 dirty'}
-            </span>
-          </div>
-
-          <div class="game-hud-right">
-            <button class="btn btn-secondary btn-xs" id="pack-autofill-all-btn" title="Auto-dress all 23 days">✨ Auto</button>
-            <button class="btn btn-ghost btn-xs" id="pack-export-btn" title="Export JSON">Export</button>
-            <button class="btn btn-ghost btn-xs" id="pack-reset-btn" title="Reset">Reset</button>
-          </div>
-        </header>
-
-        ${toastHtml}
-
-        <div class="game-stage-body">
-          ${bodyHtml}
-        </div>
-      </div>
-    `;
-
-    this.bindEvents(sim);
-  }
-
-  /**
-   * Groups similar items by garment shape into clean visual stacks with clickable color swatches!
-   */
   private groupIntoStacks(items: PackingItem[]): { key: string; title: string; items: PackingItem[] }[] {
     const map = new Map<string, { key: string; title: string; items: PackingItem[] }>();
     items.forEach((item) => {
@@ -766,6 +512,79 @@ export class PackingSimulatorView {
       }
     });
     return [...map.values()];
+  }
+
+  public render(): void {
+    const sim = this.simulateTrip();
+    const packed = this.packedItems();
+    const day = this.data.days[this.wizardDayIndex];
+    const simDay = sim.dayResults[this.wizardDayIndex];
+    const loc = this.data.locationMap.get(day.locationId);
+    const wb = this.weatherByDate.get(day.date);
+    const unit = this.settings.tempUnit;
+
+    const toastHtml = this.toastMessage
+      ? `<div class="pack-toast" role="alert">${escapeHtml(this.toastMessage)}</div>`
+      : '';
+
+    const weatherBadge = wb
+      ? `<span class="temp-band-pill band-${wb.band.id}">${wb.band.icon} ${wb.band.label} ${formatTemp(wb.maxC, unit)}/${formatTemp(wb.minC, unit)}</span>`
+      : '';
+
+    let bodyHtml = '';
+    if (this.stage === 'pack') {
+      bodyHtml = this.renderPackStage(sim.usageCountByItem);
+    } else if (this.stage === 'wizard') {
+      bodyHtml = this.renderLevelStage(sim);
+    } else {
+      bodyHtml = this.renderHistoryStage(sim);
+    }
+
+    this.container.innerHTML = `
+      <div class="packing-game-viewport stage-${this.stage}">
+        <header class="game-top-bar">
+          <div class="game-top-left">
+            <button class="btn btn-step btn-xs" id="game-exit-btn">← Trip</button>
+            <div class="game-stage-tabs" role="tablist">
+              <button class="game-tab-btn ${this.stage === 'pack' ? 'is-active' : ''}" id="stage-pack-btn">🧳 Pack (${packed.length})</button>
+              <button class="game-tab-btn ${this.stage === 'wizard' ? 'is-active' : ''}" id="stage-wizard-btn">🎮 Play</button>
+              <button class="game-tab-btn ${this.stage === 'log' ? 'is-active' : ''}" id="stage-log-btn">📋 History</button>
+            </div>
+          </div>
+
+          ${
+            this.stage === 'wizard'
+              ? `<div class="level-nav-center">
+                  <button class="level-arrow-btn" id="wiz-prev-day" ${this.wizardDayIndex === 0 ? 'disabled' : ''} aria-label="Previous Day">◀</button>
+                  <div class="level-title-pill">
+                    <span class="mono-text level-badge">Day ${day.dayNumber}/${this.data.days.length}</span>
+                    <strong>${escapeHtml(formatDateShort(day.date))} · ${escapeHtml(loc?.name ?? day.locationId)}</strong>
+                    ${weatherBadge}
+                  </div>
+                  <button class="level-arrow-btn" id="wiz-next-day" ${this.wizardDayIndex >= this.data.days.length - 1 ? 'disabled' : ''} aria-label="Next Day">▶</button>
+                </div>
+                <div class="game-top-right">
+                  <label class="wash-pill-toggle ${simDay.washToday ? 'is-checked' : ''}" title="${escapeHtml(loc ? `${laundryAvailabilityLabel(loc.laundry.status)}: ${loc.laundry.details}` : 'Wash clothes after today')}">
+                    <input type="checkbox" data-toggle-wash="${escapeHtml(day.date)}" ${simDay.washToday ? 'checked' : ''} />
+                    <span>🧺 Wash</span>
+                  </label>
+                </div>`
+              : `<div class="game-top-right">
+                  <button class="btn btn-ghost btn-xs" id="pack-export-btn">Export</button>
+                  <button class="btn btn-ghost btn-xs" id="pack-reset-btn">Reset</button>
+                </div>`
+          }
+        </header>
+
+        ${toastHtml}
+
+        <div class="game-stage-body">
+          ${bodyHtml}
+        </div>
+      </div>
+    `;
+
+    this.bindEvents(sim);
   }
 
   private renderPackStage(usageCountByItem: Map<string, number>): string {
@@ -787,13 +606,12 @@ export class PackingSimulatorView {
           ? `<div class="swatch-row">
               ${stack.items
                 .map(
-                  (variant) =>
+                  (v) =>
                     `<button
-                      class="color-swatch-dot ${variant.id === activeItem.id ? 'is-selected' : ''}"
-                      style="background: ${escapeHtml(variant.color)}"
-                      data-pick-variant="${escapeHtml(stackId)}|${escapeHtml(variant.id)}"
-                      title="${escapeHtml(variant.name)}"
-                      aria-label="${escapeHtml(variant.name)}"
+                      class="color-swatch-dot ${v.id === activeItem.id ? 'is-selected' : ''}"
+                      style="background: ${escapeHtml(v.color)}"
+                      data-pick-variant="${escapeHtml(stackId)}|${escapeHtml(v.id)}"
+                      title="${escapeHtml(v.name)}"
                     ></button>`
                 )
                 .join('')}
@@ -802,10 +620,11 @@ export class PackingSimulatorView {
 
       return `
         <div
-          class="visual-cloth-tile ${inSuitcase ? 'is-packed' : ''}"
+          class="clean-cloth-tile ${inSuitcase ? 'is-packed' : ''}"
           draggable="true"
           data-drag-item="${escapeHtml(activeItem.id)}"
-          title="${escapeHtml(activeItem.name)}"
+          data-move-item="${escapeHtml(activeItem.id)}"
+          title="Tap or drag to ${inSuitcase ? 'unpack' : 'pack'}"
         >
           <div class="tile-icon-wrap">
             ${renderGarmentIcon(activeItem)}
@@ -813,10 +632,7 @@ export class PackingSimulatorView {
           </div>
           <div class="tile-name">${escapeHtml(stack.items.length > 1 ? stack.title : activeItem.name)}</div>
           ${swatchesHtml}
-          <div class="tile-meta tiny-text muted-text">${inSuitcase ? `Used ${totalUses}x` : 'Closet'}</div>
-          <button class="btn btn-secondary btn-xs tile-move-btn" data-move-item="${escapeHtml(activeItem.id)}">
-            ${inSuitcase ? '← Out' : 'Pack →'}
-          </button>
+          <div class="tile-meta tiny-text muted-text">${inSuitcase ? `${totalUses}x` : 'Tap →'}</div>
         </div>
       `;
     };
@@ -837,25 +653,25 @@ export class PackingSimulatorView {
           <div class="drop-col-head">
             <h2>🏠 Closet (${closetItems.length})</h2>
             <form id="add-suitcase-item-form" class="inline-add-form">
-              <input type="text" name="name" placeholder="+ Add item..." required />
+              <input type="text" name="name" placeholder="+ Add..." required />
               <select name="category">
-                ${ADD_CATEGORIES.map((c) => `<option value="${c.id}">${c.icon} ${c.label}</option>`).join('')}
+                ${ADD_CATEGORIES.map((c) => `<option value="${c.id}">${c.icon}</option>`).join('')}
               </select>
-              <input type="color" name="color" value="#2B507A" title="Color" />
+              <input type="color" name="color" value="#2B507A" />
               <button type="submit" class="btn btn-primary btn-xs">+</button>
             </form>
           </div>
-          <div class="visual-tile-grid">
-            ${closetStacks.length > 0 ? closetStacks.map((s) => renderStackTile(s, false)).join('') : '<div class="drop-empty-hint">Drag items here to unpack.</div>'}
+          <div class="visual-tile-grid clean-tiles">
+            ${closetStacks.length > 0 ? closetStacks.map((s) => renderStackTile(s, false)).join('') : '<div class="drop-empty-hint">Drag here to unpack</div>'}
           </div>
         </section>
 
         <section class="drop-column suitcase-zone" data-drop-zone="suitcase">
           <div class="drop-col-head">
             <h2>🧳 Suitcase (${suitcaseItems.length})</h2>
-            <button class="btn btn-primary btn-xs" id="go-to-wizard-btn">Dress →</button>
+            <button class="btn btn-primary btn-xs" id="go-to-wizard-btn">Play Day 1 ▶</button>
           </div>
-          <div class="visual-tile-grid">
+          <div class="visual-tile-grid clean-tiles">
             ${suitcaseStacks.length > 0 ? suitcaseStacks.map((s) => renderStackTile(s, true)).join('') : '<div class="drop-empty-hint">Drop clothes here!</div>'}
           </div>
         </section>
@@ -863,10 +679,9 @@ export class PackingSimulatorView {
     `;
   }
 
-  private renderWizardStage(sim: ReturnType<PackingSimulatorView['simulateTrip']>): string {
+  private renderLevelStage(sim: ReturnType<PackingSimulatorView['simulateTrip']>): string {
     const day = this.data.days[this.wizardDayIndex];
     const simDay = sim.dayResults[this.wizardDayIndex];
-    const loc = this.data.locationMap.get(day.locationId);
     const plan = this.state.days[day.date] ?? {
       daytime: [],
       change: [],
@@ -874,7 +689,6 @@ export class PackingSimulatorView {
       washToday: false
     };
     const wb = this.weatherByDate.get(day.date);
-    const unit = this.settings.tempUnit;
 
     const hasSecondOutfit = Boolean(
       plan.changeReason || plan.change.length > 0 || this.enabledChangeDays.has(day.date)
@@ -903,23 +717,6 @@ export class PackingSimulatorView {
 
     const health = this.evaluateOutfitHealth(day, dollItems, this.activeTargetSlot, wb?.band.id);
 
-    const dayPillsHtml = this.data.days
-      .map((d, idx) => {
-        const sr = sim.dayResults[idx];
-        const isDressed = sr.daytime.length > 0;
-        return `
-          <button
-            class="wiz-day-pill ${idx === this.wizardDayIndex ? 'is-current' : ''} ${isDressed ? 'is-dressed' : ''} ${sr.dirtyCount > 0 ? 'has-dirty' : ''}"
-            data-jump-day="${idx}"
-            title="Day ${d.dayNumber}: ${escapeHtml(formatDateShort(d.date))}"
-          >
-            <span>${d.dayNumber}</span>
-            ${sr.washToday ? '<span class="wiz-pill-wash">🧺</span>' : ''}
-          </button>
-        `;
-      })
-      .join('');
-
     const packedFiltered = this.packedItems().filter(
       (i) => this.zoneFilter === 'all' || itemBodyZone(i) === this.zoneFilter
     );
@@ -930,7 +727,6 @@ export class PackingSimulatorView {
         const stackId = `w:${stack.key}`;
         const noRewear = this.isNoRewear(stack.items[0]);
 
-        // Pick best default item in stack: currently equipped > user-selected swatch > first clean/available
         const equippedVariant = stack.items.find((i) => activeIds.includes(i.id));
         const userPicked = stack.items.find(
           (i) => i.id === this.selectedVariantByStack.get(stackId)
@@ -958,7 +754,7 @@ export class PackingSimulatorView {
           : isOverLimit
             ? `⚠️ ${priorWears}/${maxWears}`
             : priorWears > 0
-              ? `Wear ${priorWears}/${maxWears}`
+              ? `${priorWears}/${maxWears}`
               : 'Clean';
 
         const statusCls = isLockedDirty
@@ -981,7 +777,7 @@ export class PackingSimulatorView {
                       class="color-swatch-dot ${v.id === activeItem.id ? 'is-selected' : ''} ${vDirty ? 'is-dirty-dot' : ''} ${vOn ? 'is-on-dot' : ''}"
                       style="background: ${escapeHtml(v.color)}"
                       data-pick-variant="${escapeHtml(stackId)}|${escapeHtml(v.id)}"
-                      title="${escapeHtml(v.name)}${vDirty ? ' (Needs wash)' : ''}"
+                      title="${escapeHtml(v.name)}"
                     ></button>`;
                   })
                   .join('')}
@@ -990,28 +786,21 @@ export class PackingSimulatorView {
 
         return `
           <div
-            class="visual-wardrobe-tile ${statusCls} ${isEquippedNow ? 'is-worn-today' : ''}"
+            class="clean-cloth-tile ${statusCls} ${isEquippedNow ? 'is-worn-today' : ''}"
             draggable="${isLockedDirty ? 'false' : 'true'}"
             data-drag-item="${escapeHtml(activeItem.id)}"
-            title="${escapeHtml(activeItem.name)} (${totalWears}x total)"
+            ${!isLockedDirty ? `data-quick-toggle="${escapeHtml(day.date)}|${this.activeTargetSlot}|${escapeHtml(activeItem.id)}"` : ''}
+            title="Tap or drag ${escapeHtml(activeItem.name)} (${totalWears}x total)"
           >
             <div class="tile-icon-wrap">
               ${renderGarmentIcon(activeItem)}
-              <span class="tile-total-pill mono-text" title="Clean available / total in stack">
+              <span class="tile-total-pill mono-text">
                 ${stack.items.length > 1 ? `${cleanCount}/${stack.items.length}` : `${totalWears}x`}
               </span>
             </div>
             <div class="tile-name">${escapeHtml(stack.items.length > 1 ? stack.title : activeItem.name)}</div>
             ${swatchesHtml}
-            <div class="tile-status tiny-text">${statusShort}</div>
-            ${
-              !isLockedDirty
-                ? `<button
-                    class="btn ${isEquippedNow ? 'btn-ghost' : 'btn-secondary'} btn-xs tile-move-btn"
-                    data-quick-toggle="${escapeHtml(day.date)}|${this.activeTargetSlot}|${escapeHtml(activeItem.id)}"
-                  >${isEquippedNow ? '✓ On' : 'Wear'}</button>`
-                : ''
-            }
+            <div class="tile-status tiny-text">${isEquippedNow ? '✓ Wearing' : statusShort}</div>
           </div>
         `;
       })
@@ -1019,19 +808,12 @@ export class PackingSimulatorView {
 
     const activeBadges = simDay[this.activeTargetSlot];
     const warmthPct = Math.min(100, Math.round((health.warmthScore / Math.max(1, health.targetWarmth)) * 100));
-    const weatherBadge = wb
-      ? `<span class="temp-band-pill band-${wb.band.id}">${wb.band.icon} ${wb.band.label} ${formatTemp(wb.maxC, unit)}/${formatTemp(wb.minC, unit)}</span>`
-      : '';
+    const levelReady = health.warnings.length === 0;
+    const isLastDay = this.wizardDayIndex >= this.data.days.length - 1;
 
     return `
-      <div class="wiz-day-strip">
-        <button class="btn btn-step btn-xs" id="wiz-prev-day" ${this.wizardDayIndex === 0 ? 'disabled' : ''}>←</button>
-        <div class="wiz-day-pills">${dayPillsHtml}</div>
-        <button class="btn btn-step btn-xs" id="wiz-next-day" ${this.wizardDayIndex >= this.data.days.length - 1 ? 'disabled' : ''}>→</button>
-      </div>
-
-      <div class="dressup-game-grid side-by-side-always">
-        <!-- Left: Stacked Visual Suitcase Wardrobe (5 body-zone tabs) -->
+      <div class="dressup-game-grid side-by-side-always level-board">
+        <!-- Left: Clean Tactile Wardrobe (Tap or Drag) -->
         <aside class="wizard-wardrobe-col">
           <div class="pack-cat-tabs compact">
             ${BODY_ZONE_TABS.map(
@@ -1040,19 +822,14 @@ export class PackingSimulatorView {
             ).join('')}
           </div>
 
-          <div class="visual-tile-grid">
+          <div class="visual-tile-grid clean-tiles">
             ${stackCardsHtml}
           </div>
         </aside>
 
-        <!-- Right: Compact Top Bar + BIG Visual Traveler + HUD -->
+        <!-- Right: Spacious Character Level Stage -->
         <section class="character-stage-card ${simDay.washToday ? 'is-wash-day' : ''}">
-          <div class="stage-compact-header">
-            <div class="stage-day-title">
-              <strong class="mono-text">${escapeHtml(formatDayOfWeek(day.date))} ${escapeHtml(formatDateShort(day.date))}</strong>
-              <span>📍 ${escapeHtml(loc?.name ?? day.locationId)}</span>
-              ${weatherBadge}
-            </div>
+          <div class="level-mode-row">
             <div class="stage-mode-controls">
               <button class="slot-target-btn ${this.activeTargetSlot === 'daytime' ? 'is-active' : ''}" data-select-target="daytime">☀️ Day</button>
               <button class="slot-target-btn ${this.activeTargetSlot === 'sleep' ? 'is-active' : ''}" data-select-target="sleep">🌙 Sleep</button>
@@ -1061,50 +838,52 @@ export class PackingSimulatorView {
                   ? `<button class="slot-target-btn ${this.activeTargetSlot === 'change' ? 'is-active' : ''}" data-select-target="change">🔄 2nd${plan.changeReason ? '★' : ''}</button>`
                   : `<button class="slot-target-btn slot-add-change-btn" id="enable-change-day-btn" data-enable-change="${escapeHtml(day.date)}">+ 2nd</button>`
               }
-              <label class="wash-pill-toggle ${simDay.washToday ? 'is-checked' : ''}" title="${escapeHtml(loc ? `${laundryAvailabilityLabel(loc.laundry.status)}: ${loc.laundry.details}` : 'Wash clothes after today')}">
-                <input type="checkbox" data-toggle-wash="${escapeHtml(day.date)}" ${simDay.washToday ? 'checked' : ''} />
-                <span>🧺 Wash</span>
-              </label>
+            </div>
+            <div class="slot-icon-bar">
+              ${health.slots
+                .map(
+                  (s) =>
+                    `<span class="slot-icon-chip ${s.ok ? 'is-ok' : s.required ? 'is-missing' : 'is-opt'}" title="${escapeHtml(s.label)}">
+                      ${s.icon}
+                    </span>`
+                )
+                .join('')}
             </div>
           </div>
 
-          <div class="character-arena">
+          <div class="character-arena spacious-arena">
             <div class="doll-drop-stage" data-outfit-drop="${escapeHtml(day.date)}|${this.activeTargetSlot}">
               ${renderCharacterDoll(dollItems, this.activeTargetSlot, wb?.band.id)}
             </div>
 
-            <div class="character-hud">
-              <div class="slot-checklist">
-                ${health.slots
-                  .map(
-                    (s) =>
-                      `<span class="slot-check-pill ${s.ok ? 'is-ok' : s.required ? 'is-missing' : 'is-opt'}">
-                        ${s.ok ? '✓' : '✗'} ${escapeHtml(s.label)}
-                      </span>`
-                  )
-                  .join('')}
-              </div>
-
+            <div class="character-hud clean-hud">
               ${
                 this.activeTargetSlot !== 'sleep'
                   ? `<div class="hud-block">
                       <div class="warmth-head">
-                        <span class="cal-gear-heading">Warmth</span>
+                        <span class="tiny-text muted-text">Warmth</span>
                         <span class="mono-text tiny-text">${health.warmthScore}/${health.targetWarmth}</span>
                       </div>
                       <div class="warmth-bar-track">
                         <div class="warmth-bar-fill ${health.warnings.some((w) => w.includes('cold') || w.includes('Chilly') || w.includes('warm')) ? 'is-warn' : 'is-good'}" style="width: ${warmthPct}%"></div>
                       </div>
                     </div>`
-                  : `<div class="sleep-info-banner tiny-text">🌙 Keeps same daytime underwear.</div>`
+                  : `<div class="sleep-info-banner tiny-text">🌙 Same daytime underwear</div>`
               }
 
               ${
-                health.warnings.length > 0
-                  ? `<div class="hud-warnings">
-                      ${health.warnings.map((w) => `<div class="hud-warning-item">${escapeHtml(w)}</div>`).join('')}
+                levelReady
+                  ? `<div class="level-clear-box">
+                      <span class="level-clear-text">✓ Ready!</span>
+                      ${
+                        !isLastDay
+                          ? `<button class="btn btn-primary btn-xs" id="level-next-cta">Next Day ▶</button>`
+                          : `<button class="btn btn-primary btn-xs" id="level-finish-cta">View Log 📋</button>`
+                      }
                     </div>`
-                  : `<div class="hud-all-good">✓ Dressed right!</div>`
+                  : `<div class="hud-warnings">
+                      ${health.warnings.slice(0, 3).map((w) => `<div class="hud-warning-item">${escapeHtml(w)}</div>`).join('')}
+                    </div>`
               }
 
               <div class="wear-chip-list">
@@ -1122,14 +901,13 @@ export class PackingSimulatorView {
                             <button
                               class="wear-chip ${cls}"
                               data-remove-wear="${escapeHtml(day.date)}|${this.activeTargetSlot}|${escapeHtml(b.itemId)}"
-                              title="Tap to take off"
                             >
                               ${escapeHtml(b.itemName)} &times;
                             </button>
                           `;
                         })
                         .join('')
-                    : '<span class="tiny-text muted-text">Drag clothes onto the guy!</span>'
+                    : '<span class="tiny-text muted-text">Tap or drag clothes from your Suitcase →</span>'
                 }
               </div>
             </div>
@@ -1139,7 +917,7 @@ export class PackingSimulatorView {
     `;
   }
 
-  private renderBottomLog(sim: ReturnType<PackingSimulatorView['simulateTrip']>): string {
+  private renderHistoryStage(sim: ReturnType<PackingSimulatorView['simulateTrip']>): string {
     const packed = this.packedItems();
 
     const dayRowsHtml = this.data.days
@@ -1199,7 +977,7 @@ export class PackingSimulatorView {
         <div class="packing-log-head">
           <h2>📋 Trip Outfit &amp; Wear History</h2>
           <div class="mode-switch">
-            <button class="mode-btn ${this.logTab === 'days' ? 'is-active' : ''}" data-log-tab="days">Day-by-Day Log</button>
+            <button class="mode-btn ${this.logTab === 'days' ? 'is-active' : ''}" data-log-tab="days">Day-by-Day</button>
             <button class="mode-btn ${this.logTab === 'items' ? 'is-active' : ''}" data-log-tab="items">Wear Counts (${packed.length})</button>
           </div>
         </div>
@@ -1213,7 +991,7 @@ export class PackingSimulatorView {
                       <th>Day</th>
                       <th>City &amp; Weather</th>
                       <th>☀️ Daytime</th>
-                      <th>🔄 2nd Outfit</th>
+                      <th>🔄 2nd</th>
                       <th>🌙 Sleep</th>
                       <th>🧺 Wash</th>
                     </tr>
@@ -1237,11 +1015,6 @@ export class PackingSimulatorView {
     `;
   }
 
-  /**
-   * Assigns an item to a slot, enforcing:
-   * 1. Strict no-rewear rule on Underwear & Socks.
-   * 2. Mutual exclusion (e.g., wearing Shorts automatically swaps out Pants, wearing Sandals swaps out Shoes).
-   */
   private tryAssignToSlot(
     date: string,
     slot: 'daytime' | 'change' | 'sleep',
@@ -1260,13 +1033,10 @@ export class PackingSimulatorView {
       plan.daytime.includes(itemId) || plan.change.includes(itemId) || plan.sleep.includes(itemId);
 
     if (this.isNoRewear(item) && (priorWears >= 1 || alreadyWornToday)) {
-      this.showToast(
-        `🔒 ${item.name} cannot be re-worn! Pick another color swatch or toggle 🧺 Wash first.`
-      );
+      this.showToast(`🔒 ${item.name} cannot be re-worn! Pick another swatch or toggle 🧺 Wash.`);
       return;
     }
 
-    // Automatically swap out any mutually exclusive item in the same slot (e.g., Shorts <-> Pants)
     const group = exclusiveSlotGroup(item.shape);
     if (group) {
       const itemMap = new Map(this.state.items.map((i) => [i.id, i]));
@@ -1310,7 +1080,6 @@ export class PackingSimulatorView {
       });
     });
 
-    // Color swatch selection inside stacked tiles
     this.container.querySelectorAll<HTMLElement>('[data-pick-variant]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1320,15 +1089,9 @@ export class PackingSimulatorView {
       });
     });
 
-    this.container.querySelector('#pack-autofill-all-btn')?.addEventListener('click', () => {
-      this.autoDressAllDays();
-      this.stage = 'wizard';
-      this.showToast('✨ Auto-dressed all 23 days!');
-    });
-
     this.container.querySelector('#pack-reset-btn')?.addEventListener('click', () => {
       this.state = this.buildDefaultState();
-      this.autoDressAllDays();
+      this.saveState();
       this.wizardDayIndex = 0;
       this.render();
     });
@@ -1377,9 +1140,11 @@ export class PackingSimulatorView {
         this.render();
       });
 
-    this.container.querySelectorAll<HTMLElement>('[data-move-item]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const item = this.state.items.find((i) => i.id === btn.dataset.moveItem);
+    // Tap tile to pack/unpack in Stage 1
+    this.container.querySelectorAll<HTMLElement>('[data-move-item]').forEach((tile) => {
+      tile.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('[data-pick-variant]')) return;
+        const item = this.state.items.find((i) => i.id === tile.dataset.moveItem);
         if (!item) return;
         item.packed = item.packed === false ? true : false;
         this.saveState();
@@ -1403,6 +1168,27 @@ export class PackingSimulatorView {
       this.enabledChangeDays.add(date);
       this.activeTargetSlot = 'change';
       this.render();
+    });
+
+    // Tap tile to equip/unequip in Stage 2
+    this.container.querySelectorAll<HTMLElement>('[data-quick-toggle]').forEach((tile) => {
+      tile.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('[data-pick-variant]')) return;
+        const [date, slot, itemId] = tile.dataset.quickToggle!.split('|') as [
+          string,
+          'daytime' | 'change' | 'sleep',
+          string
+        ];
+        const plan = this.state.days[date];
+        if (!plan) return;
+        if (plan[slot].includes(itemId)) {
+          plan[slot] = plan[slot].filter((x) => x !== itemId);
+          this.saveState();
+          this.render();
+        } else {
+          this.tryAssignToSlot(date, slot, itemId, sim);
+        }
+      });
     });
 
     // Desktop drag + Mobile touch press-and-drag
@@ -1432,7 +1218,7 @@ export class PackingSimulatorView {
         'touchstart',
         (e) => {
           if (card.getAttribute('draggable') === 'false') return;
-          if ((e.target as HTMLElement).closest('button, input')) return;
+          if ((e.target as HTMLElement).closest('[data-pick-variant], input, select')) return;
           const touch = e.touches[0];
           const item = this.state.items.find((i) => i.id === itemId);
           if (!touch || !item) return;
@@ -1446,7 +1232,7 @@ export class PackingSimulatorView {
             ghost.style.left = `${touch.clientX}px`;
             ghost.style.top = `${touch.clientY}px`;
             document.body.appendChild(ghost);
-          }, 120);
+          }, 140);
         },
         { passive: true }
       );
@@ -1474,8 +1260,9 @@ export class PackingSimulatorView {
         { passive: false }
       );
 
-      card.addEventListener('touchend', () => {
+      card.addEventListener('touchend', (e) => {
         if (dragging && lastHoveredZone && itemId) {
+          e.preventDefault();
           const outfitDrop = lastHoveredZone.dataset.outfitDrop;
           const packDrop = lastHoveredZone.dataset.dropZone;
           cleanupTouch();
@@ -1513,17 +1300,28 @@ export class PackingSimulatorView {
       });
     });
 
-    this.container.querySelector('#wiz-prev-day')?.addEventListener('click', () => {
-      if (this.wizardDayIndex > 0) { this.wizardDayIndex--; this.render(); }
-    });
-    this.container.querySelector('#wiz-next-day')?.addEventListener('click', () => {
-      if (this.wizardDayIndex < this.data.days.length - 1) { this.wizardDayIndex++; this.render(); }
-    });
-    this.container.querySelectorAll<HTMLElement>('[data-jump-day]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        this.wizardDayIndex = Number(btn.dataset.jumpDay);
+    // Forward / Back level navigation
+    const goPrev = () => {
+      if (this.wizardDayIndex > 0) {
+        this.wizardDayIndex--;
+        this.activeTargetSlot = 'daytime';
         this.render();
-      });
+      }
+    };
+    const goNext = () => {
+      if (this.wizardDayIndex < this.data.days.length - 1) {
+        this.wizardDayIndex++;
+        this.activeTargetSlot = 'daytime';
+        this.render();
+      }
+    };
+
+    this.container.querySelector('#wiz-prev-day')?.addEventListener('click', goPrev);
+    this.container.querySelector('#wiz-next-day')?.addEventListener('click', goNext);
+    this.container.querySelector('#level-next-cta')?.addEventListener('click', goNext);
+    this.container.querySelector('#level-finish-cta')?.addEventListener('click', () => {
+      this.stage = 'log';
+      this.render();
     });
 
     this.container.querySelectorAll<HTMLElement>('[data-outfit-drop]').forEach((zone) => {
@@ -1536,25 +1334,6 @@ export class PackingSimulatorView {
         if (!itemId) return;
         const [date, slot] = zone.dataset.outfitDrop!.split('|') as [string, 'daytime' | 'change' | 'sleep'];
         this.tryAssignToSlot(date, slot, itemId, sim);
-      });
-    });
-
-    this.container.querySelectorAll<HTMLElement>('[data-quick-toggle]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const [date, slot, itemId] = btn.dataset.quickToggle!.split('|') as [
-          string,
-          'daytime' | 'change' | 'sleep',
-          string
-        ];
-        const plan = this.state.days[date];
-        if (!plan) return;
-        if (plan[slot].includes(itemId)) {
-          plan[slot] = plan[slot].filter((x) => x !== itemId);
-          this.saveState();
-          this.render();
-        } else {
-          this.tryAssignToSlot(date, slot, itemId, sim);
-        }
       });
     });
 
