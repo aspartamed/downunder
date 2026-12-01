@@ -258,17 +258,47 @@ export type PackingCategory =
   | 'tops'
   | 'bottoms'
   | 'outerwear'
+  | 'thermals'
   | 'sleepwear'
   | 'swim_active'
-  | 'underwear_socks'
+  | 'underwear'
+  | 'socks'
   | 'footwear_gear';
+
+export type GarmentShape =
+  | 'tee'
+  | 'longsleeve'
+  | 'dressy'
+  | 'pants'
+  | 'waterproof_pants'
+  | 'shorts'
+  | 'sleep_pants'
+  | 'swimsuit'
+  | 'fleece'
+  | 'puffer'
+  | 'rain_jacket'
+  | 'thermal_top'
+  | 'thermal_bottom'
+  | 'underwear'
+  | 'socks'
+  | 'shoes'
+  | 'sandals'
+  | 'beanie'
+  | 'sunhat';
 
 export interface PackingItem {
   id: string;
   name: string;
   category: PackingCategory;
+  shape: GarmentShape;
+  color: string;
+  accentColor?: string;
   maxWears: number;
   noRewear?: boolean;
+  warmth?: number;
+  waterproof?: boolean;
+  requiresSocks?: boolean;
+  dressy?: boolean;
   tempHint?: 'warm' | 'cool' | 'cold' | 'any';
   packed?: boolean;
 }

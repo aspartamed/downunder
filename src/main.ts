@@ -87,8 +87,7 @@ class DownUnderApp {
             <button class="mode-btn" id="nav-timeline-btn" data-mode="timeline">Timeline</button>
             <button class="mode-btn" id="nav-weather-btn" data-mode="weather">☀️ Weather</button>
             <button class="mode-btn" id="nav-meals-btn" data-mode="meals">🍽️ Meals</button>
-            <button class="mode-btn" id="nav-packing-btn" data-mode="packing">🧳 Packing</button>
-            <button class="mode-btn" id="nav-laundry-btn" data-mode="laundry">🧺 Laundry</button>
+            <button class="mode-btn" id="nav-packing-btn" data-mode="packing">🧳 Packing &amp; Laundry</button>
           </nav>
 
           <div class="nav-actions">
@@ -237,13 +236,6 @@ class DownUnderApp {
       this.switchMode('packing', true);
     });
 
-    this.root.querySelector('#nav-laundry-btn')?.addEventListener('click', () => {
-      this.switchMode('timeline', false);
-      this.timelineView.setFilter('laundry');
-      this.updateNavActive('laundry');
-      history.replaceState(null, '', '#/timeline/laundry');
-    });
-
     this.root.querySelector('#theme-toggle-btn')?.addEventListener('click', () => {
       const nextTheme = this.settings.theme === 'dark' ? 'light' : 'dark';
       this.settings = { ...this.settings, theme: nextTheme };
@@ -285,7 +277,7 @@ class DownUnderApp {
   }
 
   private updateNavActive(
-    which: 'map' | 'timeline' | 'weather' | 'meals' | 'packing' | 'laundry'
+    which: 'map' | 'timeline' | 'weather' | 'meals' | 'packing'
   ): void {
     this.root.querySelector('#nav-map-btn')?.classList.toggle('is-active', which === 'map');
     this.root
@@ -294,7 +286,6 @@ class DownUnderApp {
     this.root.querySelector('#nav-weather-btn')?.classList.toggle('is-active', which === 'weather');
     this.root.querySelector('#nav-meals-btn')?.classList.toggle('is-active', which === 'meals');
     this.root.querySelector('#nav-packing-btn')?.classList.toggle('is-active', which === 'packing');
-    this.root.querySelector('#nav-laundry-btn')?.classList.toggle('is-active', which === 'laundry');
   }
 
   private switchMode(mode: ActiveMode, updateHash: boolean): void {
@@ -346,7 +337,7 @@ class DownUnderApp {
 
   private handleHashRoute(): void {
     const hash = window.location.hash || '#/map';
-    if (hash.startsWith('#/packing')) {
+    if (hash.startsWith('#/packing') || hash.startsWith('#/timeline/laundry')) {
       this.switchMode('packing', false);
       return;
     }
@@ -356,12 +347,6 @@ class DownUnderApp {
     }
     if (hash.startsWith('#/weather')) {
       this.switchMode('weather', false);
-      return;
-    }
-    if (hash.startsWith('#/timeline/laundry')) {
-      this.switchMode('timeline', false);
-      this.timelineView.setFilter('laundry');
-      this.updateNavActive('laundry');
       return;
     }
     if (hash.startsWith('#/timeline')) {

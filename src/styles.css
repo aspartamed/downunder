@@ -3164,3 +3164,249 @@ body {
   box-shadow: var(--shadow-lg);
   white-space: nowrap;
 }
+
+/* Visual Paper-Doll Dress-Up Game Styles */
+.landscape-mobile-hint {
+  display: none;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--accent-teal-soft);
+  border: 1px solid var(--accent-teal);
+  color: var(--accent-teal);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+@media (max-width: 640px) and (orientation: portrait) {
+  .landscape-mobile-hint {
+    display: block;
+  }
+}
+
+.pack-weather-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+
+.garment-svg-icon {
+  flex-shrink: 0;
+  border-radius: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  padding: 2px;
+}
+
+.add-item-row-color {
+  display: grid;
+  grid-template-columns: 1fr 38px 54px auto;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.add-item-row-color input[type='color'] {
+  width: 38px;
+  height: 30px;
+  padding: 2px;
+  cursor: pointer;
+}
+
+.dressup-game-grid {
+  display: grid;
+  grid-template-columns: 350px minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.ward-card-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.ward-card-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.character-stage-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.character-stage-card.is-wash-day {
+  border-color: var(--accent-teal);
+  box-shadow: inset 4px 0 0 var(--accent-teal), var(--shadow-sm);
+}
+
+.change-reason-banner {
+  padding: 0.45rem 0.7rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-bus-soft);
+  color: var(--accent-bus);
+  font-size: 0.8rem;
+}
+
+.sleep-info-banner {
+  padding: 0.45rem 0.7rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-teal-soft);
+  color: var(--accent-teal);
+  font-size: 0.8rem;
+}
+
+.character-arena {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.doll-drop-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem;
+  border-radius: var(--radius-lg);
+  border: 2px dashed var(--border-strong);
+  background: var(--bg-subtle);
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.doll-drop-stage.is-drag-over {
+  border-color: var(--accent-teal);
+  background: var(--accent-teal-soft);
+  box-shadow: 0 0 0 2px var(--accent-teal);
+}
+
+.character-doll-svg {
+  width: 210px;
+  height: auto;
+  display: block;
+}
+
+.character-hud {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.hud-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.slot-checklist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.slot-check-pill {
+  padding: 0.18rem 0.55rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.slot-check-pill.is-ok {
+  background: var(--accent-good-soft);
+  color: var(--accent-good);
+}
+
+.slot-check-pill.is-missing {
+  background: var(--accent-danger-soft);
+  color: var(--accent-danger);
+}
+
+.slot-check-pill.is-opt {
+  background: var(--bg-subtle);
+  color: var(--ink-muted);
+}
+
+.warmth-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.warmth-bar-track {
+  height: 9px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.warmth-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  transition: width 0.22s ease;
+}
+
+.warmth-bar-fill.is-good {
+  background: var(--accent-good);
+}
+
+.warmth-bar-fill.is-warn {
+  background: var(--accent-bus);
+}
+
+.hud-warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.hud-warning-item {
+  padding: 0.42rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-danger-soft);
+  border: 1px solid var(--accent-danger);
+  color: var(--accent-danger);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.hud-all-good {
+  padding: 0.42rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-good-soft);
+  color: var(--accent-good);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.log-item-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+@media (max-width: 960px) {
+  .dressup-game-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .character-arena {
+    grid-template-columns: 1fr;
+  }
+
+  .character-doll-svg {
+    width: 180px;
+  }
+}
