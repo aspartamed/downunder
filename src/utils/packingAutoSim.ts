@@ -58,7 +58,9 @@ export interface AutoSimReport {
   unusedItems: PackingItem[];
   usedItems: { item: PackingItem; wears: number }[];
   washDaysUsed: number;
+  maxDaysBetweenWashes: number;
   tightestCategories: string[];
+  optimizationTips: string[];
 }
 
 export const DEFAULT_COMFORT_PROFILE: ComfortProfile = {
@@ -497,10 +499,77 @@ export function runPackingAutoSim(
     .map((item) => ({ item, wears: totalWears.get(item.id) ?? 0 }))
     .sort((a, b) => b.wears - a.wears);
 
-  // Determine tightest categories (most worn relative to packed count)
-  const tightestCategories: string[] = [];
+  // Compute longest stretch between washes
+  let maxDaysBetweenWashes = 0;
+  let currentStreak = 0;
+  steps.forEach((s) => {
+    currentStreak++;
+    if (currentStreak > maxDaysBetweenWashes) maxDaysBetweenWashes = currentStreak;
+    if (s.washToday) currentStreak = 0;
+  });
+
+  // Generate smart optimization tips
+  const optimizationTips: string[] = [];
+  if (!passed && failedStep?.failureReason) {
+    optimizationTips.push(`❌ Fix failure first: ${failedStep.failureReason}`);
+  }
+  if (unusedItems.length > 0) {
+    const wastedVol = Math.round(unusedItems.reduce((s, i) => s + itemVolumePoints(i), 0) * 10) / 10;
+    optimizationTips.push(
+      `✂️ Trim ${unusedItems.length} unused ${unusedItems.length === 1 ? 'item' : 'items'} (saves ${wastedVol} vol pts).`
+    );
+  }
+
+  // Check duplicate heavy outerwear (e.g. 2 fleeces, 2 puffers, 2 rain jackets)
+  const checkHeavyDup = (shape: GarmentShape, label: string) => {
+    const list = packedItems.filter((i) => i.shape === shape);
+    if (list.length > 1) {
+      const maxSingleStretch = list[0]?.maxWears ?? 6;
+      if (maxDaysBetweenWashes <= maxSingleStretch) {
+        optimizationTips.push(
+          `🧥 You packed ${list.length} ${label}s — since ${label} lasts ${maxSingleStretch}x wears and your longest stretch between washes is ${maxDaysBetweenWashes} days, 1 is optimal!`
+        );
+      }
+    }
+  };
+  checkHeavyDup('fleece', 'Fleece');
+  checkHeavyDup('puffer', 'Puffer Jacket');
+  checkHeavyDup('rain_jacket', 'Rain Jacket');
+
+  // Check surplus underwear/socks beyond maxDaysBetweenWashes + 1 buffer
   const undCount = packedItems.filter((i) => i.category === 'underwear').length;
   const sockCount = packedItems.filter((i) => i.category === 'socks').length;
+  if (passed && undCount > maxDaysBetweenWashes + 2) {
+    optimizationTips.push(
+      `🩲 Longest stretch between washes is ${maxDaysBetweenWashes} days — ${maxDaysBetweenWashes + 1} underwear is plenty (you packed ${undCount}).`
+    );
+  }
+  if (passed && sockCount > maxDaysBetweenWashes + 2) {
+    optimizationTips.push(
+      `🧦 Longest stretch between washes is ${maxDaysBetweenWashes} days — ${maxDaysBetweenWashes + 1} socks is plenty (you packed ${sockCount}).`
+    );
+  }
+
+  // Check missing optional headgear mentioned in comfort notes
+  const missingSunhatDays = steps.filter((s) => s.notes.some((n) => n.includes('Sun Hat'))).length;
+  const missingBeanieDays = steps.filter((s) => s.notes.some((n) => n.includes('Beanie'))).length;
+  if (missingSunhatDays > 0) {
+    optimizationTips.push(
+      `👒 Your Warm rule calls for a Sun Hat, but none was packed (${missingSunhatDays} warm ${missingSunhatDays === 1 ? 'day' : 'days'} without one — only 1.5 vol pts).`
+    );
+  }
+  if (missingBeanieDays > 0) {
+    optimizationTips.push(
+      `🧶 Your Cold rule calls for a Beanie, but none was packed (${missingBeanieDays} cold ${missingBeanieDays === 1 ? 'day' : 'days'} without one — only 1.5 vol pts).`
+    );
+  }
+
+  if (passed && optimizationTips.length === 0) {
+    optimizationTips.push('✨ Optimal loadout! Every packed item was used with no bulky duplicates.');
+  }
+
+  // Determine tightest categories (most worn relative to packed count)
+  const tightestCategories: string[] = [];
   if (undCount <= 7) tightestCategories.push(`Underwear (${undCount} packed)`);
   if (sockCount <= 7) tightestCategories.push(`Socks (${sockCount} packed)`);
 
@@ -539,6 +608,69 @@ export function runPackingAutoSim(
     unusedItems,
     usedItems,
     washDaysUsed,
-    tightestCategories
+    maxDaysBetweenWashes,
+    tightestCategories,
+    optimizationTips
   };
+}
+
+const CHECKLIST_CATEGORIES: { id: PackingItem['category']; label: string }[] = [
+  { id: 'tops', label: 'Tops' },
+  { id: 'bottoms', label: 'Bottoms' },
+  { id: 'outerwear', label: 'Outerwear' },
+  { id: 'thermals', label: 'Thermals' },
+  { id: 'underwear', label: 'Underwear' },
+  { id: 'socks', label: 'Socks' },
+  { id: 'sleepwear', label: 'Sleepwear' },
+  { id: 'swim_active', label: 'Swim & Active' },
+  { id: 'footwear_gear', label: 'Shoes & Gear' }
+];
+
+export function groupChecklistItems(report: AutoSimReport): {
+  categoryLabel: string;
+  entries: { item: PackingItem; wears: number }[];
+}[] {
+  const wearMap = new Map<string, number>();
+  report.usedItems.forEach((u) => wearMap.set(u.item.id, u.wears));
+  const allPacked: PackingItem[] = [
+    ...report.usedItems.map((u) => u.item),
+    ...report.unusedItems
+  ];
+
+  return CHECKLIST_CATEGORIES.map((cat) => ({
+    categoryLabel: cat.label,
+    entries: allPacked
+      .filter((i) => i.category === cat.id)
+      .map((item) => ({ item, wears: wearMap.get(item.id) ?? 0 }))
+      .sort((a, b) => b.wears - a.wears || a.item.name.localeCompare(b.item.name))
+  })).filter((g) => g.entries.length > 0);
+}
+
+export function formatAutoSimChecklistText(report: AutoSimReport): string {
+  const lines: string[] = [
+    `NZ & Australia 2027 Packing Checklist`,
+    `Grade: ${report.grade} | Bag: ${report.luggageTier.label} (${report.totalPacked} items, ${report.volumePoints} vol pts)`,
+    `Laundry Washes: ${report.washDaysUsed} (max ${report.maxDaysBetweenWashes} days between washes)`,
+    ''
+  ];
+
+  const groups = groupChecklistItems(report);
+  for (const g of groups) {
+    lines.push(`=== ${g.categoryLabel.toUpperCase()} (${g.entries.length}) ===`);
+    for (const { item, wears } of g.entries) {
+      const tag = wears === 0 ? ' [UNUSED - optional]' : ` (worn ${wears}x)`;
+      lines.push(`[ ] ${item.name}${tag}`);
+    }
+    lines.push('');
+  }
+
+  const washDays = report.steps.filter((s) => s.washToday);
+  if (washDays.length > 0) {
+    lines.push('=== LAUNDRY SCHEDULE ===');
+    for (const s of washDays) {
+      lines.push(`- Day ${s.day.dayNumber} (${s.day.date}) · ${s.locationName}`);
+    }
+  }
+
+  return lines.join('\n');
 }

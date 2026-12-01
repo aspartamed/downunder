@@ -22,6 +22,8 @@ import { renderCharacterDoll, renderGarmentIcon, type CharacterMood } from './Ch
 import {
   classifyLuggageSize,
   DEFAULT_COMFORT_PROFILE,
+  formatAutoSimChecklistText,
+  groupChecklistItems,
   itemVolumePoints,
   runPackingAutoSim,
   type AutoLaundryPolicy,
@@ -210,6 +212,8 @@ export class PackingSimulatorView {
   private autoSimPaused = false;
   private autoSimSpeedMs = 900;
   private autoSimTimer: number | null = null;
+  private autoSimReportTab: 'summary' | 'history' | 'checklist' = 'summary';
+  private checkedChecklistIds = new Set<string>();
 
   constructor(
     container: HTMLElement,
@@ -1416,50 +1420,43 @@ export class PackingSimulatorView {
   private renderAutoSimReport(report: AutoSimReport): string {
     const fillPct = Math.min(100, Math.round((report.volumePoints / 140) * 100));
 
-    const unusedHtml =
-      report.unusedItems.length > 0
-        ? report.unusedItems
-            .map(
-              (item) => `
-                <div class="autosim-picked-chip is-unused">
-                  ${renderGarmentIcon(item)}
-                  <span>${escapeHtml(item.name)}</span>
-                </div>
-              `
-            )
-            .join('')
-        : '<div class="autosim-zero-waste">🎉 Zero unused clothes! Every single item in your suitcase pulled its weight.</div>';
+    let tabBodyHtml = '';
 
-    const mvpHtml = report.usedItems
-      .slice(0, 8)
-      .map(
-        ({ item, wears }) => `
-          <div class="autosim-mvp-row">
-            <div class="autosim-mvp-left">
-              ${renderGarmentIcon(item)}
-              <span>${escapeHtml(item.name)}</span>
+    if (this.autoSimReportTab === 'summary') {
+      const unusedHtml =
+        report.unusedItems.length > 0
+          ? report.unusedItems
+              .map(
+                (item) => `
+                  <div class="autosim-picked-chip is-unused">
+                    ${renderGarmentIcon(item)}
+                    <span>${escapeHtml(item.name)}</span>
+                  </div>
+                `
+              )
+              .join('')
+          : '<div class="autosim-zero-waste">🎉 Zero unused clothes! Every single item in your suitcase pulled its weight.</div>';
+
+      const mvpHtml = report.usedItems
+        .slice(0, 8)
+        .map(
+          ({ item, wears }) => `
+            <div class="autosim-mvp-row">
+              <div class="autosim-mvp-left">
+                ${renderGarmentIcon(item)}
+                <span>${escapeHtml(item.name)}</span>
+              </div>
+              <span class="mono-text tiny-text"><strong>${wears}x</strong></span>
             </div>
-            <span class="mono-text tiny-text"><strong>${wears}x</strong></span>
-          </div>
-        `
-      )
-      .join('');
+          `
+        )
+        .join('');
 
-    return `
-      <div class="autosim-report-wrap">
-        <div class="autosim-report-hero ${report.passed ? 'is-pass' : 'is-fail'}">
-          <div class="autosim-grade-stamp grade-${report.grade.toLowerCase()}">${report.grade}</div>
-          <div class="autosim-hero-copy">
-            <h2>${report.passed ? `✅ Survived All ${report.totalDays} Days!` : `❌ Failed on Day ${report.failedStep?.day.dayNumber} of ${report.totalDays}`}</h2>
-            <p>${escapeHtml(report.gradeSummary)}</p>
-          </div>
-          <div class="autosim-hero-actions">
-            <button type="button" class="btn btn-primary btn-xs" id="autosim-rerun-btn">🔄 Watch Again</button>
-            <button type="button" class="btn btn-step btn-xs" id="autosim-back-setup">🔧 Rules</button>
-            <button type="button" class="btn btn-step btn-xs" id="autosim-edit-bag-btn">🧳 Edit Bag</button>
-          </div>
-        </div>
+      const tipsHtml = report.optimizationTips
+        .map((tip) => `<div class="autosim-tip-item">${escapeHtml(tip)}</div>`)
+        .join('');
 
+      tabBodyHtml = `
         <div class="autosim-report-grid">
           <section class="autosim-report-card">
             <h3>🧳 Luggage Size Report</h3>
@@ -1467,7 +1464,7 @@ export class PackingSimulatorView {
               <span class="luggage-tier-icon">${report.luggageTier.icon}</span>
               <div>
                 <strong>${escapeHtml(report.luggageTier.label)}</strong>
-                <div class="tiny-text muted-text">${report.totalPacked} items packed · ${report.volumePoints} volume pts · ${report.washDaysUsed} wash ${report.washDaysUsed === 1 ? 'day' : 'days'}</div>
+                <div class="tiny-text muted-text">${report.totalPacked} items · ${report.volumePoints} vol pts · ${report.washDaysUsed} wash ${report.washDaysUsed === 1 ? 'day' : 'days'} (max ${report.maxDaysBetweenWashes}d streak)</div>
               </div>
             </div>
             <div class="warmth-bar-track">
@@ -1475,7 +1472,12 @@ export class PackingSimulatorView {
             </div>
             <p class="tiny-text muted-text">${escapeHtml(report.luggageTier.summary)}</p>
 
-            <h3 style="margin-top: 0.45rem;">🏆 Most-Worn MVPs</h3>
+            <h3>💡 Is Your Loadout Optimal?</h3>
+            <div class="autosim-tips-list">
+              ${tipsHtml}
+            </div>
+
+            <h3>🏆 Most-Worn MVPs</h3>
             <div class="autosim-mvp-list">
               ${mvpHtml || '<span class="tiny-text muted-text">No items worn yet.</span>'}
             </div>
@@ -1502,6 +1504,137 @@ export class PackingSimulatorView {
             </div>
           </section>
         </div>
+      `;
+    } else if (this.autoSimReportTab === 'history') {
+      const historyRowsHtml = report.steps
+        .map((s) => {
+          const dayTags =
+            s.daytimeItems.length > 0
+              ? s.daytimeItems.map((i) => `<span class="log-item-tag">${escapeHtml(i.name)}</span>`).join(' ')
+              : '<span class="muted-text">—</span>';
+          const sleepTags =
+            s.sleepItems.length > 0
+              ? s.sleepItems.map((i) => `<span class="log-item-tag">${escapeHtml(i.name)}</span>`).join(' ')
+              : '<span class="muted-text">—</span>';
+          const laundryCell = s.failed
+            ? `<span class="meta-pill pill-danger">❌ ${escapeHtml(s.missingSlotLabel ?? 'Failed')}</span>`
+            : s.washToday
+              ? '<span class="meta-pill pill-laundry">🧺 WASH DONE</span>'
+              : '<span class="muted-text">—</span>';
+          return `
+            <tr class="${s.washToday ? 'is-wash-row' : ''} ${s.failed ? 'is-fail-row' : ''}">
+              <td class="mono-text"><strong>D${s.day.dayNumber}</strong> ${escapeHtml(formatDateShort(s.day.date))}</td>
+              <td>
+                <strong>${escapeHtml(s.locationName)}</strong>
+                <span class="temp-band-pill band-${s.bandId}">${s.bandIcon} ${s.bandLabel}</span>
+              </td>
+              <td>${dayTags}</td>
+              <td>${sleepTags}</td>
+              <td>${laundryCell}</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      tabBodyHtml = `
+        <section class="autosim-report-card autosim-full-card">
+          <div class="autosim-col-head">
+            <h3>📅 Simulated Day-by-Day Outfit &amp; Laundry History</h3>
+            <span class="tiny-text muted-text">${report.washDaysUsed} laundry ${report.washDaysUsed === 1 ? 'day' : 'days'} · Longest stretch: ${report.maxDaysBetweenWashes} days</span>
+          </div>
+          <div class="log-table-wrap">
+            <table class="log-table">
+              <thead>
+                <tr>
+                  <th>Day</th>
+                  <th>City &amp; Weather</th>
+                  <th>☀️ Daytime Worn</th>
+                  <th>🌙 Sleepwear</th>
+                  <th>🧺 Laundry</th>
+                </tr>
+              </thead>
+              <tbody>${historyRowsHtml}</tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    } else {
+      const groups = groupChecklistItems(report);
+      const plainText = formatAutoSimChecklistText(report);
+      const washDays = report.steps.filter((s) => s.washToday);
+
+      const checklistGroupsHtml = groups
+        .map(
+          (g) => `
+            <div class="checklist-group">
+              <h4>${escapeHtml(g.categoryLabel)} (${g.entries.length})</h4>
+              <ul class="checklist-ul">
+                ${g.entries
+                  .map(({ item, wears }) => {
+                    const checked = this.checkedChecklistIds.has(item.id);
+                    return `
+                      <li class="checklist-li ${checked ? 'is-checked' : ''} ${wears === 0 ? 'is-unused-line' : ''}">
+                        <label>
+                          <input type="checkbox" data-check-item="${escapeHtml(item.id)}" ${checked ? 'checked' : ''} />
+                          <span>${escapeHtml(item.name)}</span>
+                        </label>
+                        <span class="mono-text tiny-text ${wears === 0 ? 'stat-warn' : 'muted-text'}">
+                          ${wears === 0 ? 'Unused (0x)' : `worn ${wears}x`}
+                        </span>
+                      </li>
+                    `;
+                  })
+                  .join('')}
+              </ul>
+            </div>
+          `
+        )
+        .join('');
+
+      tabBodyHtml = `
+        <div class="autosim-report-grid">
+          <section class="autosim-report-card">
+            <div class="autosim-col-head">
+              <h3>✅ Interactive Packing Checklist (${report.totalPacked} items)</h3>
+              <button type="button" class="btn btn-primary btn-xs" id="autosim-copy-checklist-btn">📋 Copy Text List</button>
+            </div>
+            <div class="checklist-groups-wrap">
+              ${checklistGroupsHtml}
+            </div>
+          </section>
+
+          <section class="autosim-report-card">
+            <div class="autosim-col-head">
+              <h3>📝 Plain-Text Export &amp; Wash Schedule</h3>
+              <span class="tiny-text muted-text">${washDays.length} wash ${washDays.length === 1 ? 'night' : 'nights'}</span>
+            </div>
+            <pre class="checklist-plaintext-box">${escapeHtml(plainText)}</pre>
+          </section>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="autosim-report-wrap">
+        <div class="autosim-report-hero ${report.passed ? 'is-pass' : 'is-fail'}">
+          <div class="autosim-grade-stamp grade-${report.grade.toLowerCase()}">${report.grade}</div>
+          <div class="autosim-hero-copy">
+            <h2>${report.passed ? `✅ Survived All ${report.totalDays} Days!` : `❌ Failed on Day ${report.failedStep?.day.dayNumber} of ${report.totalDays}`}</h2>
+            <p>${escapeHtml(report.gradeSummary)}</p>
+          </div>
+          <div class="autosim-hero-actions">
+            <div class="game-stage-tabs">
+              <button type="button" class="game-tab-btn ${this.autoSimReportTab === 'summary' ? 'is-active' : ''}" data-report-tab="summary">📊 Summary</button>
+              <button type="button" class="game-tab-btn ${this.autoSimReportTab === 'history' ? 'is-active' : ''}" data-report-tab="history">📅 Day History</button>
+              <button type="button" class="game-tab-btn ${this.autoSimReportTab === 'checklist' ? 'is-active' : ''}" data-report-tab="checklist">✅ Checklist</button>
+            </div>
+            <button type="button" class="btn btn-primary btn-xs" id="autosim-rerun-btn">🔄 Re-Run</button>
+            <button type="button" class="btn btn-step btn-xs" id="autosim-back-setup">🔧 Rules</button>
+            <button type="button" class="btn btn-step btn-xs" id="autosim-edit-bag-btn">🧳 Bag</button>
+          </div>
+        </div>
+
+        ${tabBodyHtml}
       </div>
     `;
   }
@@ -2294,6 +2427,36 @@ export class PackingSimulatorView {
       this.saveState();
       this.showToast(`🧳 Unpacked ${unusedIds.size} unused items! Re-running simulation...`);
       this.startAutoSim();
+    });
+
+    this.container.querySelectorAll<HTMLElement>('[data-report-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.autoSimReportTab = btn.dataset.reportTab as 'summary' | 'history' | 'checklist';
+        this.render();
+      });
+    });
+
+    this.container.querySelectorAll<HTMLInputElement>('[data-check-item]').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        const id = cb.dataset.checkItem!;
+        if (cb.checked) {
+          this.checkedChecklistIds.add(id);
+        } else {
+          this.checkedChecklistIds.delete(id);
+        }
+        this.render();
+      });
+    });
+
+    this.container.querySelector('#autosim-copy-checklist-btn')?.addEventListener('click', async () => {
+      if (!this.autoSimReport) return;
+      const text = formatAutoSimChecklistText(this.autoSimReport);
+      try {
+        await navigator.clipboard.writeText(text);
+        this.showToast('📋 Packing checklist copied to clipboard!');
+      } catch {
+        this.showToast('Select and copy the text list on the right.');
+      }
     });
   }
 }
