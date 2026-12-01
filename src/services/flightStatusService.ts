@@ -115,22 +115,47 @@ export async function fetchLiveFlightStatus(
 
   try {
     if (provider === 'aerodatabox') {
-      const url = `https://aerodatabox.p.rapidapi.com/flights/number/${encodeURIComponent(
-        cleanCode
-      )}/${encodeURIComponent(flight.date)}?withAircraftImage=false&withLocation=false`;
-      const res = await fetch(url, {
-        headers: {
-          'X-RapidAPI-Key': apiKey,
-          'X-RapidAPI-Host': 'aerodatabox.p.rapidapi.com'
+      const fetchAeroForDate = async (dateStr: string) => {
+        const url = `https://aerodatabox.p.rapidapi.com/flights/number/${encodeURIComponent(
+          cleanCode
+        )}/${encodeURIComponent(dateStr)}?withAircraftImage=false&withLocation=false`;
+        const res = await fetch(url, {
+          headers: {
+            'X-RapidAPI-Key': apiKey,
+            'X-RapidAPI-Host': 'aerodatabox.p.rapidapi.com'
+          }
+        });
+        if (res.status === 204) return null;
+        if (!res.ok) {
+          let detail = '';
+          try {
+            const errJson = await res.json();
+            detail = errJson?.message || errJson?.error || '';
+          } catch {
+            // ignore non-JSON body
+          }
+          if (res.status === 403) {
+            throw new Error(
+              `AeroDataBox HTTP 403${detail ? ` (${detail})` : ''}. Make sure you clicked "Subscribe" to the Basic (Free) plan on the AeroDataBox Pricing tab in RapidAPI.`
+            );
+          }
+          throw new Error(`AeroDataBox HTTP ${res.status}${detail ? `: ${detail}` : ''}`);
         }
-      });
-      if (!res.ok) {
-        throw new Error(`AeroDataBox HTTP ${res.status}`);
+        const list = await res.json();
+        return Array.isArray(list) ? list[0] : list;
+      };
+
+      let usedTodayPreview = false;
+      const todayStr = new Date().toISOString().slice(0, 10);
+      let rec = await fetchAeroForDate(flight.date);
+      if (!rec && flight.date > todayStr) {
+        rec = await fetchAeroForDate(todayStr);
+        if (rec) usedTodayPreview = true;
       }
-      const list = await res.json();
-      const rec = Array.isArray(list) ? list[0] : list;
       if (!rec) {
-        throw new Error('No live record returned for this flight date yet.');
+        throw new Error(
+          `No live record returned for ${cleanCode} on ${flight.date} (or today ${todayStr}). Airlines typically publish live flight status 24–48h before departure.`
+        );
       }
 
       const rawStatus = String(rec.status || 'Unknown').toLowerCase();
@@ -186,7 +211,7 @@ export async function fetchLiveFlightStatus(
           ? changes.join(' • ') || 'Flight status differs from planned schedule.'
           : 'Live schedule matches planned times.',
         fetchedAt: nowIso,
-        provider: 'AeroDataBox'
+        provider: usedTodayPreview ? `AeroDataBox (Today's ${todayStr} flight preview)` : 'AeroDataBox'
       };
     }
 
