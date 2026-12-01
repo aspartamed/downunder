@@ -3410,3 +3410,180 @@ body {
     width: 180px;
   }
 }
+
+/* Always Side-by-Side Visual Suitcase Tiles (Desktop & Mobile Drag-and-Drop) */
+.pack-stage-grid.side-by-side-always {
+  display: grid;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 0.75rem;
+}
+
+.dressup-game-grid.side-by-side-always {
+  display: grid;
+  grid-template-columns: minmax(150px, 42%) minmax(0, 1fr) !important;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.visual-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 0.45rem;
+  max-height: 540px;
+  overflow-y: auto;
+  padding-right: 0.15rem;
+}
+
+.visual-cloth-tile,
+.visual-wardrobe-tile {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.45rem 0.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.22rem;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.visual-cloth-tile:hover,
+.visual-wardrobe-tile:hover {
+  border-color: var(--accent-teal);
+  transform: translateY(-1px);
+}
+
+.visual-wardrobe-tile.ward-clean {
+  border-top: 3px solid var(--accent-good);
+}
+
+.visual-wardrobe-tile.ward-rewear {
+  border-top: 3px solid var(--accent-teal);
+}
+
+.visual-wardrobe-tile.ward-dirty {
+  border-top: 3px solid var(--accent-danger);
+  background: var(--accent-danger-soft);
+}
+
+.visual-wardrobe-tile.ward-locked {
+  border-top: 3px solid var(--accent-danger);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.visual-wardrobe-tile.is-worn-today {
+  box-shadow: inset 0 0 0 1.5px var(--accent-teal);
+}
+
+.tile-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tile-icon-wrap .garment-svg-icon {
+  width: 40px;
+  height: 40px;
+  padding: 3px;
+}
+
+.tile-total-pill,
+.tile-wear-badge,
+.tile-lock-badge {
+  position: absolute;
+  top: -4px;
+  right: -8px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+}
+
+.tile-lock-badge {
+  background: var(--accent-warn-soft);
+  color: var(--accent-warn);
+  border-color: transparent;
+}
+
+.tile-name {
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.18;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tile-status {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.tile-move-btn {
+  width: 100%;
+  margin-top: auto;
+  padding: 0.18rem 0.3rem;
+  font-size: 0.68rem;
+}
+
+.outfit-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.outfit-mode-bar .slot-target-btn {
+  flex: 1;
+  min-width: 88px;
+}
+
+.slot-add-change-btn {
+  border-style: dashed;
+  background: transparent;
+  color: var(--accent-teal);
+  border-color: var(--accent-teal);
+}
+
+.touch-drag-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+@media (max-width: 720px) {
+  .packing-shell {
+    padding: 0.85rem 0.65rem 3rem;
+  }
+
+  .drop-column,
+  .wizard-wardrobe-col,
+  .character-stage-card {
+    padding: 0.6rem;
+  }
+
+  .visual-tile-grid {
+    grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+    gap: 0.35rem;
+    max-height: 460px;
+  }
+
+  .tile-icon-wrap .garment-svg-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .character-doll-svg {
+    width: 145px;
+  }
+}

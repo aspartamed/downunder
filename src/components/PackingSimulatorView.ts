@@ -88,6 +88,7 @@ export class PackingSimulatorView {
   private stage: 'pack' | 'wizard' = 'wizard';
   private wizardDayIndex = 0;
   private activeTargetSlot: 'daytime' | 'change' | 'sleep' = 'daytime';
+  private enabledChangeDays = new Set<string>();
   private categoryFilter: PackingCategory | 'all' = 'all';
   private logTab: 'days' | 'items' = 'days';
   private toastMessage: string | null = null;
@@ -679,40 +680,22 @@ export class PackingSimulatorView {
       const totalUses = usageCountByItem.get(item.id) ?? 0;
       return `
         <div
-          class="drag-cloth-card ${inSuitcase ? 'is-packed' : ''}"
+          class="visual-cloth-tile ${inSuitcase ? 'is-packed' : ''}"
           draggable="true"
           data-drag-item="${escapeHtml(item.id)}"
+          title="${escapeHtml(item.name)}"
         >
-          <div class="drag-card-main">
+          <div class="tile-icon-wrap">
             ${renderGarmentIcon(item)}
-            <div class="drag-card-text">
-              <strong>${escapeHtml(item.name)}</strong>
-              <span class="tiny-text muted-text">
-                ${noRewear ? '🔒 No re-wear (1x)' : `Max ${item.maxWears}x/wash`}
-                ${item.warmth ? ` · Warmth +${item.warmth}` : ''}
-                ${item.waterproof ? ' · 🌧️ Waterproof' : ''}
-                ${inSuitcase ? ` · Worn ${totalUses}x` : ''}
-              </span>
-            </div>
+            ${noRewear ? '<span class="tile-lock-badge" title="No re-wear">1x</span>' : `<span class="tile-wear-badge">${item.maxWears}x</span>`}
           </div>
-          <div class="drag-card-actions">
-            ${
-              inSuitcase && !noRewear
-                ? `<input
-                    type="number"
-                    min="1"
-                    max="30"
-                    class="max-wears-input mono-text"
-                    data-edit-maxwears="${escapeHtml(item.id)}"
-                    value="${item.maxWears}"
-                    title="Max wears before washing"
-                  />`
-                : ''
-            }
-            <button class="btn btn-secondary btn-xs" data-move-item="${escapeHtml(item.id)}">
-              ${inSuitcase ? '← Unpack' : 'Pack →'}
-            </button>
+          <div class="tile-name">${escapeHtml(item.name)}</div>
+          <div class="tile-meta tiny-text muted-text">
+            ${inSuitcase ? `Used ${totalUses}x` : item.warmth ? `Warmth +${item.warmth}` : 'Closet'}
           </div>
+          <button class="btn btn-secondary btn-xs tile-move-btn" data-move-item="${escapeHtml(item.id)}">
+            ${inSuitcase ? '← Out' : 'Pack →'}
+          </button>
         </div>
       `;
     };
@@ -726,33 +709,33 @@ export class PackingSimulatorView {
         ).join('')}
       </div>
 
-      <div class="pack-stage-grid">
+      <div class="pack-stage-grid side-by-side-always">
         <section class="drop-column closet-zone" data-drop-zone="closet">
           <div class="drop-col-head">
             <div>
-              <h2>🏠 Closet &amp; Extra Gear</h2>
-              <p class="tiny-text muted-text">Drag items into Suitcase (or tap Pack →)</p>
+              <h2>🏠 Closet</h2>
+              <p class="tiny-text muted-text">Drag → Suitcase</p>
             </div>
             <span class="cal-day-chip mono-text">${closetItems.length}</span>
           </div>
 
           <form id="add-suitcase-item-form" class="add-item-form">
-            <input type="text" name="name" placeholder="Add custom clothing item..." required />
+            <input type="text" name="name" placeholder="Add custom item..." required />
             <div class="add-item-row-color">
               <select name="category">
                 ${CATEGORY_LABELS.map((c) => `<option value="${c.id}">${c.icon} ${c.label}</option>`).join('')}
               </select>
-              <input type="color" name="color" value="#2B507A" title="Pick garment color" />
-              <input type="number" name="maxWears" min="1" max="30" value="2" title="Max wears before wash" />
-              <button type="submit" class="btn btn-primary btn-xs">+ Pack</button>
+              <input type="color" name="color" value="#2B507A" title="Color" />
+              <input type="number" name="maxWears" min="1" max="30" value="2" title="Max wears" />
+              <button type="submit" class="btn btn-primary btn-xs">+</button>
             </div>
           </form>
 
-          <div class="drag-card-list">
+          <div class="visual-tile-grid">
             ${
               closetItems.filter(filterFn).length > 0
                 ? closetItems.filter(filterFn).map((i) => renderCard(i, false)).join('')
-                : '<div class="drop-empty-hint">Drag items here to unpack them from your suitcase.</div>'
+                : '<div class="drop-empty-hint">Drag items here to unpack.</div>'
             }
           </div>
         </section>
@@ -760,17 +743,17 @@ export class PackingSimulatorView {
         <section class="drop-column suitcase-zone" data-drop-zone="suitcase">
           <div class="drop-col-head">
             <div>
-              <h2>🧳 Your Suitcase</h2>
-              <p class="tiny-text muted-text">${undCount} Underwear · ${sockCount} Socks (strictly 1 wear before wash)</p>
+              <h2>🧳 Suitcase</h2>
+              <p class="tiny-text muted-text">${undCount} Und · ${sockCount} Socks (1x)</p>
             </div>
-            <button class="btn btn-primary btn-sm" id="go-to-wizard-btn">Dress Day-by-Day →</button>
+            <button class="btn btn-primary btn-xs" id="go-to-wizard-btn">Dress →</button>
           </div>
 
-          <div class="drag-card-list">
+          <div class="visual-tile-grid">
             ${
               suitcaseItems.filter(filterFn).length > 0
                 ? suitcaseItems.filter(filterFn).map((i) => renderCard(i, true)).join('')
-                : '<div class="drop-empty-hint">Drop clothes here to pack your suitcase!</div>'
+                : '<div class="drop-empty-hint">Drop clothes here!</div>'
             }
           </div>
         </section>
@@ -791,6 +774,13 @@ export class PackingSimulatorView {
     const wb = this.weatherByDate.get(day.date);
     const unit = this.settings.tempUnit;
     const gear = day.clothingRequirements ?? [];
+
+    const hasSecondOutfit = Boolean(
+      plan.changeReason || plan.change.length > 0 || this.enabledChangeDays.has(day.date)
+    );
+    if (this.activeTargetSlot === 'change' && !hasSecondOutfit) {
+      this.activeTargetSlot = 'daytime';
+    }
 
     const itemMap = new Map(this.state.items.map((i) => [i.id, i]));
 
@@ -859,13 +849,13 @@ export class PackingSimulatorView {
         const isOverLimit = !noRewear && priorWears >= maxWears;
         const isEquippedNow = activeIds.includes(item.id);
 
-        const statusLabel = isLockedDirty
-          ? '🔒 Worn 1/1 (Wash First)'
+        const statusShort = isLockedDirty
+          ? '🔒 Wash'
           : isOverLimit
-            ? `⚠️ Dirty (${priorWears}/${maxWears})`
+            ? `⚠️ ${priorWears}/${maxWears}`
             : priorWears > 0
-              ? `Re-wear ${priorWears}/${maxWears}`
-              : `Clean 0/${maxWears}`;
+              ? `${priorWears}/${maxWears}`
+              : `Clean`;
 
         const statusCls = isLockedDirty
           ? 'ward-locked'
@@ -877,30 +867,25 @@ export class PackingSimulatorView {
 
         return `
           <div
-            class="wardrobe-card ${statusCls} ${isEquippedNow ? 'is-worn-today' : ''}"
+            class="visual-wardrobe-tile ${statusCls} ${isEquippedNow ? 'is-worn-today' : ''}"
             draggable="${isLockedDirty ? 'false' : 'true'}"
             data-drag-item="${escapeHtml(item.id)}"
+            title="${escapeHtml(item.name)} — ${statusShort} (${totalTripWears}x total)"
           >
-            <div class="ward-card-row">
+            <div class="tile-icon-wrap">
               ${renderGarmentIcon(item)}
-              <div class="ward-card-info">
-                <div class="ward-card-top">
-                  <strong>${escapeHtml(item.name)}</strong>
-                  <span class="mono-text tiny-text ward-total-badge">${totalTripWears}x</span>
-                </div>
-                <div class="ward-card-bottom">
-                  <span class="tiny-text">${statusLabel}</span>
-                  ${
-                    !isLockedDirty
-                      ? `<button
-                          class="btn ${isEquippedNow ? 'btn-ghost' : 'btn-secondary'} btn-xs"
-                          data-quick-toggle="${escapeHtml(day.date)}|${this.activeTargetSlot}|${escapeHtml(item.id)}"
-                        >${isEquippedNow ? '✓ On' : `+ ${targetLabel}`}</button>`
-                      : ''
-                  }
-                </div>
-              </div>
+              <span class="tile-total-pill mono-text">${totalTripWears}x</span>
             </div>
+            <div class="tile-name">${escapeHtml(item.name)}</div>
+            <div class="tile-status tiny-text">${statusShort}</div>
+            ${
+              !isLockedDirty
+                ? `<button
+                    class="btn ${isEquippedNow ? 'btn-ghost' : 'btn-secondary'} btn-xs tile-move-btn"
+                    data-quick-toggle="${escapeHtml(day.date)}|${this.activeTargetSlot}|${escapeHtml(item.id)}"
+                  >${isEquippedNow ? '✓ On' : `+ ${targetLabel}`}</button>`
+                : ''
+            }
           </div>
         `;
       })
@@ -919,13 +904,13 @@ export class PackingSimulatorView {
         <button class="btn btn-step" id="wiz-next-day" ${this.wizardDayIndex >= this.data.days.length - 1 ? 'disabled' : ''}>Next →</button>
       </div>
 
-      <div class="dressup-game-grid">
-        <!-- Left: Tabbed Wardrobe -->
+      <div class="dressup-game-grid side-by-side-always">
+        <!-- Left: Visual Suitcase Wardrobe -->
         <aside class="wizard-wardrobe-col">
           <div class="drop-col-head">
             <div>
-              <h2>🧳 Wardrobe</h2>
-              <p class="tiny-text muted-text">Drag onto the guy — or tap + ${targetLabel}</p>
+              <h2>🧳 Suitcase</h2>
+              <p class="tiny-text muted-text">Drag → guy (or tap)</p>
             </div>
           </div>
 
@@ -933,11 +918,11 @@ export class PackingSimulatorView {
             <button class="filter-chip ${this.categoryFilter === 'all' ? 'is-active' : ''}" data-cat-tab="all">All</button>
             ${CATEGORY_LABELS.map(
               (c) =>
-                `<button class="filter-chip ${this.categoryFilter === c.id ? 'is-active' : ''}" data-cat-tab="${c.id}" title="${c.label}">${c.icon} ${c.label}</button>`
+                `<button class="filter-chip ${this.categoryFilter === c.id ? 'is-active' : ''}" data-cat-tab="${c.id}" title="${c.label}">${c.icon}</button>`
             ).join('')}
           </div>
 
-          <div class="wardrobe-card-list">
+          <div class="visual-tile-grid">
             ${wardrobeCardsHtml}
           </div>
         </aside>
@@ -946,12 +931,12 @@ export class PackingSimulatorView {
         <section class="character-stage-card ${simDay.washToday ? 'is-wash-day' : ''}">
           <div class="pack-day-head">
             <div class="pack-day-title-group">
-              <span class="mono-text pack-date-pill">${escapeHtml(formatDayOfWeek(day.date, 'long'))}, ${escapeHtml(formatDateShort(day.date))}</span>
-              <span class="cal-day-chip">Day ${day.dayNumber}/${this.data.days.length}</span>
+              <span class="mono-text pack-date-pill">${escapeHtml(formatDayOfWeek(day.date))} ${escapeHtml(formatDateShort(day.date))}</span>
+              <span class="cal-day-chip">D${day.dayNumber}</span>
               <strong>📍 ${escapeHtml(loc?.name ?? day.locationId)}</strong>
               ${weatherBadge}
             </div>
-            <button class="btn btn-secondary btn-xs" id="wiz-autodress-today">✨ Auto-Dress Today</button>
+            <button class="btn btn-secondary btn-xs" id="wiz-autodress-today">✨ Auto-Dress</button>
           </div>
 
           ${
@@ -960,16 +945,22 @@ export class PackingSimulatorView {
               : ''
           }
 
-          <div class="mobile-slot-selector" role="tablist" aria-label="Outfit mode">
+          <div class="outfit-mode-bar" role="tablist" aria-label="Outfit mode">
             <button class="slot-target-btn ${this.activeTargetSlot === 'daytime' ? 'is-active' : ''}" data-select-target="daytime">
               ☀️ Daytime (${simDay.daytime.length})
-            </button>
-            <button class="slot-target-btn ${this.activeTargetSlot === 'change' ? 'is-active' : ''}" data-select-target="change">
-              🔄 2nd Outfit ${plan.changeReason ? '★' : ''} (${simDay.change.length})
             </button>
             <button class="slot-target-btn ${this.activeTargetSlot === 'sleep' ? 'is-active' : ''}" data-select-target="sleep">
               🌙 Sleep (${simDay.sleep.length})
             </button>
+            ${
+              hasSecondOutfit
+                ? `<button class="slot-target-btn ${this.activeTargetSlot === 'change' ? 'is-active' : ''}" data-select-target="change">
+                    🔄 2nd Outfit ${plan.changeReason ? '★' : ''} (${simDay.change.length})
+                  </button>`
+                : `<button class="slot-target-btn slot-add-change-btn" id="enable-change-day-btn" data-enable-change="${escapeHtml(day.date)}">
+                    + 2nd Outfit
+                  </button>`
+            }
           </div>
 
           ${
@@ -1311,6 +1302,14 @@ export class PackingSimulatorView {
       });
     });
 
+    this.container.querySelector<HTMLElement>('#enable-change-day-btn')?.addEventListener('click', (e) => {
+      const date = (e.currentTarget as HTMLElement).dataset.enableChange;
+      if (!date) return;
+      this.enabledChangeDays.add(date);
+      this.activeTargetSlot = 'change';
+      this.render();
+    });
+
     // Desktop drag + Mobile touch press-and-drag
     this.container.querySelectorAll<HTMLElement>('[data-drag-item]').forEach((card) => {
       const itemId = card.dataset.dragItem || '';
@@ -1348,11 +1347,11 @@ export class PackingSimulatorView {
             card.classList.add('is-dragging');
             ghost = document.createElement('div');
             ghost.className = 'touch-drag-ghost';
-            ghost.textContent = item.name;
+            ghost.innerHTML = `${renderGarmentIcon(item)} <span>${escapeHtml(item.name)}</span>`;
             ghost.style.left = `${touch.clientX}px`;
             ghost.style.top = `${touch.clientY}px`;
             document.body.appendChild(ghost);
-          }, 220);
+          }, 130);
         },
         { passive: true }
       );
