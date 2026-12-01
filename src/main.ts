@@ -191,7 +191,12 @@ class DownUnderApp {
     });
     this.mealsCalendarView.render();
 
-    this.packingSimulatorView = new PackingSimulatorView(packingEl, this.data, this.settings);
+    this.packingSimulatorView = new PackingSimulatorView(
+      packingEl,
+      this.data,
+      this.settings,
+      () => this.switchMode('map', true)
+    );
 
     this.settingsModal = new SettingsModal({
       onSave: (updated) => {
@@ -301,6 +306,7 @@ class DownUnderApp {
     wxWs.classList.toggle('is-active', mode === 'weather');
     mealsWs.classList.toggle('is-active', mode === 'meals');
     packWs.classList.toggle('is-active', mode === 'packing');
+    document.body.classList.toggle('is-packing-mode', mode === 'packing');
     this.updateNavActive(mode);
 
     if (mode === 'map') {

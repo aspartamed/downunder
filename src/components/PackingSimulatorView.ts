@@ -12,7 +12,6 @@ import { fetchLocationWeather } from '../services/weatherService';
 import {
   classifyTempBand,
   escapeHtml,
-  formatDateRange,
   formatDateShort,
   formatDayOfWeek,
   formatTemp,
@@ -85,7 +84,7 @@ export class PackingSimulatorView {
   private state: PackingState = { items: [], days: {} };
   private weatherByDate = new Map<string, { maxC: number; minC: number; band: TempBandInfo }>();
 
-  private stage: 'pack' | 'wizard' = 'wizard';
+  private stage: 'pack' | 'wizard' | 'log' = 'wizard';
   private wizardDayIndex = 0;
   private activeTargetSlot: 'daytime' | 'change' | 'sleep' = 'daytime';
   private enabledChangeDays = new Set<string>();
@@ -93,11 +92,18 @@ export class PackingSimulatorView {
   private logTab: 'days' | 'items' = 'days';
   private toastMessage: string | null = null;
   private initialized = false;
+  private onExitToTrip?: () => void;
 
-  constructor(container: HTMLElement, data: LoadedTripData, settings: UserSettings) {
+  constructor(
+    container: HTMLElement,
+    data: LoadedTripData,
+    settings: UserSettings,
+    onExitToTrip?: () => void
+  ) {
     this.container = container;
     this.data = data;
     this.settings = settings;
+    this.onExitToTrip = onExitToTrip;
   }
 
   public updateSettings(settings: UserSettings): void {
@@ -600,66 +606,64 @@ export class PackingSimulatorView {
 
     const weatherSummaryPills = TEMP_BANDS.map(
       (b) =>
-        `<span class="temp-band-pill band-${b.id}">${b.icon} ${b.label} (${unit === 'F' ? b.rangeF : b.rangeC}): <strong>${sim.bandCounts[b.id]}d</strong></span>`
+        `<span class="temp-band-pill band-${b.id}" title="${b.label} (${unit === 'F' ? b.rangeF : b.rangeC})">${b.icon} ${sim.bandCounts[b.id]}d</span>`
     ).join('');
 
     const toastHtml = this.toastMessage
       ? `<div class="pack-toast" role="alert">${escapeHtml(this.toastMessage)}</div>`
       : '';
 
+    let bodyHtml = '';
+    if (this.stage === 'pack') {
+      bodyHtml = this.renderPackStage(sim.usageCountByItem);
+    } else if (this.stage === 'wizard') {
+      bodyHtml = this.renderWizardStage(sim);
+    } else {
+      bodyHtml = this.renderBottomLog(sim);
+    }
+
     this.container.innerHTML = `
-      <div class="packing-shell">
+      <div class="packing-game-viewport stage-${this.stage}">
         <div class="landscape-mobile-hint">
-          📱 <strong>Tip:</strong> Rotate your phone to <strong>Landscape</strong> for the full side-by-side Dress-Up Game board!
+          📱 Rotate to <strong>Landscape</strong> for the best full-screen Packing Game board!
         </div>
 
-        <header class="cal-header">
-          <div>
-            <div class="hero-kicker">
-              <span class="stop-chip">🧳 Visual Packing &amp; Laundry Game</span>
-              <span class="mono-text">${escapeHtml(formatDateRange(this.data.meta.startDate, this.data.meta.endDate))}</span>
+        <header class="game-hud-bar">
+          <div class="game-hud-left">
+            <button class="btn btn-step btn-xs" id="game-exit-btn" title="Back to Trip Map">← Trip</button>
+            <div class="game-stage-tabs" role="tablist">
+              <button class="game-tab-btn ${this.stage === 'pack' ? 'is-active' : ''}" id="stage-pack-btn">
+                1. 🧳 Pack (${packed.length})
+              </button>
+              <button class="game-tab-btn ${this.stage === 'wizard' ? 'is-active' : ''}" id="stage-wizard-btn">
+                2. 👕 Dress (D${this.wizardDayIndex + 1})
+              </button>
+              <button class="game-tab-btn ${this.stage === 'log' ? 'is-active' : ''}" id="stage-log-btn">
+                3. 📋 History
+              </button>
             </div>
-            <h1 class="timeline-title">Suitcase Builder &amp; Outfit Dress-Up</h1>
-            <div class="pack-weather-strip">${weatherSummaryPills}</div>
           </div>
-          <div class="timeline-stats">
-            <div class="stat-box">
-              <span class="stat-val mono-text">${packed.length}</span>
-              <span class="stat-label">Packed</span>
-            </div>
-            <div class="stat-box">
-              <span class="stat-val mono-text">${sim.totalWashDays}</span>
-              <span class="stat-label">Wash Days</span>
-            </div>
-            <div class="stat-box">
-              <span class="stat-val mono-text ${sim.totalDirtyAlerts > 0 ? 'stat-danger' : 'stat-good'}">${sim.totalDirtyAlerts}</span>
-              <span class="stat-label">Needs Wash</span>
-            </div>
+
+          <div class="game-hud-mid">
+            ${weatherSummaryPills}
+            <span class="meta-pill pill-laundry">🧺 ${sim.totalWashDays}</span>
+            <span class="meta-pill ${sim.totalDirtyAlerts > 0 ? 'pill-danger' : 'pill-good'}">
+              ${sim.totalDirtyAlerts > 0 ? `⚠️ ${sim.totalDirtyAlerts}` : '✓ 0 dirty'}
+            </span>
+          </div>
+
+          <div class="game-hud-right">
+            <button class="btn btn-secondary btn-xs" id="pack-autofill-all-btn" title="Auto-dress all 23 days">✨ Auto All</button>
+            <button class="btn btn-ghost btn-xs" id="pack-export-btn" title="Export suitcase JSON">Export</button>
+            <button class="btn btn-ghost btn-xs" id="pack-reset-btn" title="Reset to default">Reset</button>
           </div>
         </header>
 
-        <div class="wizard-stage-bar">
-          <div class="wizard-steps">
-            <button class="wizard-step-btn ${this.stage === 'pack' ? 'is-active' : ''}" id="stage-pack-btn">
-              <span class="step-num">1</span> Pack Suitcase (${packed.length})
-            </button>
-            <span class="wizard-arrow">→</span>
-            <button class="wizard-step-btn ${this.stage === 'wizard' ? 'is-active' : ''}" id="stage-wizard-btn">
-              <span class="step-num">2</span> Dress Day-by-Day (Day ${this.wizardDayIndex + 1}/${this.data.days.length})
-            </button>
-          </div>
-          <div class="packing-toolbar-left">
-            <button class="btn btn-secondary btn-sm" id="pack-autofill-all-btn">✨ Auto-Dress All 23 Days</button>
-            <button class="btn btn-secondary btn-sm" id="pack-export-btn">Export JSON</button>
-            <button class="btn btn-ghost btn-sm" id="pack-reset-btn">Reset</button>
-          </div>
-        </div>
-
         ${toastHtml}
 
-        ${this.stage === 'pack' ? this.renderPackStage(sim.usageCountByItem) : this.renderWizardStage(sim)}
-
-        ${this.renderBottomLog(sim)}
+        <div class="game-stage-body">
+          ${bodyHtml}
+        </div>
       </div>
     `;
 
@@ -1192,12 +1196,19 @@ export class PackingSimulatorView {
   }
 
   private bindEvents(sim: ReturnType<PackingSimulatorView['simulateTrip']>): void {
+    this.container.querySelector('#game-exit-btn')?.addEventListener('click', () => {
+      this.onExitToTrip?.();
+    });
     this.container.querySelector('#stage-pack-btn')?.addEventListener('click', () => {
       this.stage = 'pack';
       this.render();
     });
     this.container.querySelector('#stage-wizard-btn')?.addEventListener('click', () => {
       this.stage = 'wizard';
+      this.render();
+    });
+    this.container.querySelector('#stage-log-btn')?.addEventListener('click', () => {
+      this.stage = 'log';
       this.render();
     });
     this.container.querySelector('#go-to-wizard-btn')?.addEventListener('click', () => {
