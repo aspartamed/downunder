@@ -19,8 +19,22 @@ import {
   type TempBandInfo
 } from '../utils/formatters';
 import { renderCharacterDoll, renderGarmentIcon, type CharacterMood } from './CharacterSvg';
+import {
+  classifyLuggageSize,
+  DEFAULT_COMFORT_PROFILE,
+  itemVolumePoints,
+  runPackingAutoSim,
+  type AutoLaundryPolicy,
+  type AutoSimReport,
+  type ComfortBottomPref,
+  type ComfortFootwearPref,
+  type ComfortHeadgearPref,
+  type ComfortProfile,
+  type ComfortTopPref
+} from '../utils/packingAutoSim';
 
 const STORAGE_KEY = 'downunder_packing_state_v4';
+const AUTOSIM_RULES_KEY = 'downunder_autosim_rules_v1';
 
 interface StarterPackingFile {
   items: PackingItem[];
@@ -174,7 +188,7 @@ export class PackingSimulatorView {
   private state: PackingState = { items: [], days: {} };
   private weatherByDate = new Map<string, { maxC: number; minC: number; band: TempBandInfo }>();
 
-  private stage: 'pack' | 'wizard' | 'log' = 'wizard';
+  private stage: 'pack' | 'wizard' | 'autosim' | 'log' = 'wizard';
   private wizardDayIndex = 0;
   private activeTargetSlot: 'daytime' | 'change' | 'sleep' = 'daytime';
   private enabledChangeDays = new Set<string>();
@@ -187,6 +201,16 @@ export class PackingSimulatorView {
   private initialized = false;
   private onExitToTrip?: () => void;
 
+  // Auto-Sim Mode state
+  private comfortProfile: ComfortProfile = JSON.parse(JSON.stringify(DEFAULT_COMFORT_PROFILE));
+  private autoLaundryPolicy: AutoLaundryPolicy = 'every_available';
+  private autoSimPhase: 'setup' | 'running' | 'report' = 'setup';
+  private autoSimReport: AutoSimReport | null = null;
+  private autoSimPlayIndex = 0;
+  private autoSimPaused = false;
+  private autoSimSpeedMs = 900;
+  private autoSimTimer: number | null = null;
+
   constructor(
     container: HTMLElement,
     data: LoadedTripData,
@@ -197,6 +221,104 @@ export class PackingSimulatorView {
     this.data = data;
     this.settings = settings;
     this.onExitToTrip = onExitToTrip;
+    this.loadAutoSimRules();
+  }
+
+  private loadAutoSimRules(): void {
+    try {
+      const raw = localStorage.getItem(AUTOSIM_RULES_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as {
+        comfortProfile?: ComfortProfile;
+        autoLaundryPolicy?: AutoLaundryPolicy;
+      };
+      if (parsed.comfortProfile) {
+        this.comfortProfile = {
+          warm: { ...DEFAULT_COMFORT_PROFILE.warm, ...parsed.comfortProfile.warm },
+          cool: { ...DEFAULT_COMFORT_PROFILE.cool, ...parsed.comfortProfile.cool },
+          cooler: { ...DEFAULT_COMFORT_PROFILE.cooler, ...parsed.comfortProfile.cooler },
+          cold: { ...DEFAULT_COMFORT_PROFILE.cold, ...parsed.comfortProfile.cold }
+        };
+      }
+      if (parsed.autoLaundryPolicy) {
+        this.autoLaundryPolicy = parsed.autoLaundryPolicy;
+      }
+    } catch {
+      // ignore invalid saved rules
+    }
+  }
+
+  private saveAutoSimRules(): void {
+    try {
+      localStorage.setItem(
+        AUTOSIM_RULES_KEY,
+        JSON.stringify({
+          comfortProfile: this.comfortProfile,
+          autoLaundryPolicy: this.autoLaundryPolicy
+        })
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  private stopAutoSimTimer(): void {
+    if (this.autoSimTimer !== null) {
+      window.clearTimeout(this.autoSimTimer);
+      this.autoSimTimer = null;
+    }
+  }
+
+  private startAutoSim(): void {
+    this.stopAutoSimTimer();
+    const packed = this.packedItems();
+    this.autoSimReport = runPackingAutoSim(
+      this.data,
+      this.weatherByDate,
+      packed,
+      this.comfortProfile,
+      this.autoLaundryPolicy
+    );
+    this.autoSimPlayIndex = 0;
+    this.autoSimPaused = false;
+    this.autoSimPhase = 'running';
+    this.render();
+    this.scheduleAutoSimTick();
+  }
+
+  private scheduleAutoSimTick(): void {
+    this.stopAutoSimTimer();
+    if (this.stage !== 'autosim' || this.autoSimPhase !== 'running' || this.autoSimPaused || !this.autoSimReport) {
+      return;
+    }
+    const report = this.autoSimReport;
+    const currentStep = report.steps[this.autoSimPlayIndex];
+    if (!currentStep) return;
+
+    // If current day failed, pause on the failure frame so the player sees why it failed
+    if (currentStep.failed) {
+      this.autoSimPaused = true;
+      return;
+    }
+
+    // If we reached the last day and passed, transition to the Report Card after a brief beat
+    if (this.autoSimPlayIndex >= report.steps.length - 1) {
+      this.autoSimTimer = window.setTimeout(() => {
+        if (this.stage === 'autosim' && this.autoSimPhase === 'running' && !this.autoSimPaused) {
+          this.autoSimPhase = 'report';
+          this.render();
+        }
+      }, Math.max(600, this.autoSimSpeedMs));
+      return;
+    }
+
+    this.autoSimTimer = window.setTimeout(() => {
+      if (this.stage === 'autosim' && this.autoSimPhase === 'running' && !this.autoSimPaused) {
+        this.autoSimPlayIndex++;
+        this.render();
+        this.scheduleAutoSimTick();
+      }
+    }, this.autoSimSpeedMs);
   }
 
   public updateSettings(settings: UserSettings): void {
@@ -585,6 +707,8 @@ export class PackingSimulatorView {
       bodyHtml = this.renderPackStage(sim.usageCountByItem);
     } else if (this.stage === 'wizard') {
       bodyHtml = this.renderLevelStage(sim);
+    } else if (this.stage === 'autosim') {
+      bodyHtml = this.renderAutoSimStage();
     } else {
       bodyHtml = this.renderHistoryStage(sim);
     }
@@ -597,6 +721,7 @@ export class PackingSimulatorView {
             <div class="game-stage-tabs" role="tablist">
               <button class="game-tab-btn ${this.stage === 'pack' ? 'is-active' : ''}" id="stage-pack-btn">🧳 Pack (${packed.length})</button>
               <button class="game-tab-btn ${this.stage === 'wizard' ? 'is-active' : ''}" id="stage-wizard-btn">🎮 Play</button>
+              <button class="game-tab-btn ${this.stage === 'autosim' ? 'is-active' : ''}" id="stage-autosim-btn">🤖 Auto-Sim</button>
               <button class="game-tab-btn ${this.stage === 'log' ? 'is-active' : ''}" id="stage-log-btn">📋 History</button>
             </div>
           </div>
@@ -1002,6 +1127,348 @@ export class PackingSimulatorView {
     `;
   }
 
+  private renderAutoSimStage(): string {
+    if (this.autoSimPhase === 'running' && this.autoSimReport) {
+      return this.renderAutoSimRunning(this.autoSimReport);
+    }
+    if (this.autoSimPhase === 'report' && this.autoSimReport) {
+      return this.renderAutoSimReport(this.autoSimReport);
+    }
+    return this.renderAutoSimSetup();
+  }
+
+  private renderAutoSimSetup(): string {
+    const packed = this.packedItems();
+    const volumePts = Math.round(packed.reduce((s, i) => s + itemVolumePoints(i), 0) * 10) / 10;
+    const tier = classifyLuggageSize(volumePts);
+    const fillPct = Math.min(100, Math.round((volumePts / 140) * 100));
+
+    // Count trip days per weather band
+    const bandCounts: Record<TempBandId, number> = { warm: 0, cool: 0, cooler: 0, cold: 0 };
+    this.data.days.forEach((d) => {
+      const b = this.weatherByDate.get(d.date)?.band.id ?? 'cool';
+      bandCounts[b]++;
+    });
+
+    const bands: { id: TempBandId; title: string; range: string; icon: string }[] = [
+      { id: 'warm', title: 'Warm', range: '70s°F+', icon: '☀️' },
+      { id: 'cool', title: 'Cool', range: '50s–60s°F', icon: '🌤️' },
+      { id: 'cooler', title: 'Cooler', range: '40s–50s°F', icon: '🌥️' },
+      { id: 'cold', title: 'Cold', range: '30s–40s°F', icon: '❄️' }
+    ];
+
+    const renderPill = (active: boolean, label: string, attr: string) =>
+      `<button type="button" class="autosim-pill ${active ? 'is-on' : ''}" ${attr}>${label}</button>`;
+
+    const ruleCardsHtml = bands
+      .map((b) => {
+        const r = this.comfortProfile[b.id];
+        return `
+          <div class="autosim-rule-card band-border-${b.id}">
+            <div class="autosim-rule-head">
+              <span class="temp-band-pill band-${b.id}">${b.icon} ${b.title} (${b.range})</span>
+              <span class="mono-text tiny-text muted-text">${bandCounts[b.id]} ${bandCounts[b.id] === 1 ? 'day' : 'days'}</span>
+            </div>
+            <div class="autosim-rule-rows">
+              <div class="autosim-rule-row">
+                <span class="autosim-row-lbl">Top</span>
+                <div class="autosim-pill-group">
+                  ${renderPill(r.top === 'tee', '👕 Tee', `data-rule-top="${b.id}|tee"`)}
+                  ${renderPill(r.top === 'longsleeve', '👔 Long-Slv', `data-rule-top="${b.id}|longsleeve"`)}
+                  ${renderPill(r.top === 'dressy', '✨ Dressy', `data-rule-top="${b.id}|dressy"`)}
+                </div>
+              </div>
+              <div class="autosim-rule-row">
+                <span class="autosim-row-lbl">Legs</span>
+                <div class="autosim-pill-group">
+                  ${renderPill(r.bottom === 'shorts', '🩳 Shorts', `data-rule-bottom="${b.id}|shorts"`)}
+                  ${renderPill(r.bottom === 'pants', '👖 Pants', `data-rule-bottom="${b.id}|pants"`)}
+                  ${renderPill(r.bottom === 'waterproof_pants', '🌧️ WP Pants', `data-rule-bottom="${b.id}|waterproof_pants"`)}
+                </div>
+              </div>
+              <div class="autosim-rule-row">
+                <span class="autosim-row-lbl">Layers</span>
+                <div class="autosim-pill-group">
+                  ${renderPill(r.outerwear.includes('fleece'), '🧶 Fleece', `data-rule-layer="${b.id}|fleece"`)}
+                  ${renderPill(r.outerwear.includes('rain_jacket'), '☔ Rain', `data-rule-layer="${b.id}|rain_jacket"`)}
+                  ${renderPill(r.outerwear.includes('puffer'), '🧥 Puffer', `data-rule-layer="${b.id}|puffer"`)}
+                  ${renderPill(r.thermals, '❄️ Thermals', `data-rule-thermals="${b.id}"`)}
+                </div>
+              </div>
+              <div class="autosim-rule-row">
+                <span class="autosim-row-lbl">Feet &amp; Hat</span>
+                <div class="autosim-pill-group">
+                  ${renderPill(r.footwear === 'shoes', '🥾 Shoes', `data-rule-foot="${b.id}|shoes"`)}
+                  ${renderPill(r.footwear === 'sandals', '🩴 Sandals', `data-rule-foot="${b.id}|sandals"`)}
+                  ${renderPill(r.headgear === 'none', 'No Hat', `data-rule-hat="${b.id}|none"`)}
+                  ${renderPill(r.headgear === 'sunhat', '👒 Sun Hat', `data-rule-hat="${b.id}|sunhat"`)}
+                  ${renderPill(r.headgear === 'beanie', '🧶 Beanie', `data-rule-hat="${b.id}|beanie"`)}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    return `
+      <div class="autosim-setup-grid">
+        <section class="autosim-rules-col">
+          <div class="autosim-col-head">
+            <h2>1. Define Comfort Guidance by Weather</h2>
+            <button type="button" class="btn btn-ghost btn-xs" id="autosim-reset-rules">Reset Defaults</button>
+          </div>
+          <div class="autosim-rules-grid">
+            ${ruleCardsHtml}
+          </div>
+        </section>
+
+        <aside class="autosim-launch-col">
+          <div class="autosim-panel-card">
+            <h2>2. Your Suitcase</h2>
+            <div class="luggage-tier-banner tier-${tier.id}">
+              <span class="luggage-tier-icon">${tier.icon}</span>
+              <div>
+                <strong>${escapeHtml(tier.label)}</strong>
+                <div class="tiny-text muted-text">${packed.length} items · ${volumePts} vol pts</div>
+              </div>
+            </div>
+            <div class="warmth-bar-track">
+              <div class="warmth-bar-fill ${tier.id === 'oversized' || tier.id === 'checked_lg' ? 'is-warn' : 'is-good'}" style="width: ${fillPct}%"></div>
+            </div>
+            <p class="tiny-text muted-text">${escapeHtml(tier.summary)}</p>
+            <button type="button" class="btn btn-step btn-xs" id="autosim-edit-bag-btn">🧳 Edit Suitcase Contents</button>
+          </div>
+
+          <div class="autosim-panel-card">
+            <h2>3. Laundry Strategy</h2>
+            <div class="autosim-policy-list">
+              <button type="button" class="autosim-policy-btn ${this.autoLaundryPolicy === 'every_available' ? 'is-active' : ''}" data-laundry-policy="every_available">
+                <strong>🏨 Smart Hotel Wash</strong>
+                <span class="tiny-text muted-text">Auto-wash at hotels with laundry when low on clean basics</span>
+              </button>
+              <button type="button" class="autosim-policy-btn ${this.autoLaundryPolicy === 'planned_hotels' ? 'is-active' : ''}" data-laundry-policy="planned_hotels">
+                <strong>📅 Planned Stops Only</strong>
+                <span class="tiny-text muted-text">Wash only on pre-scheduled laundry days</span>
+              </button>
+              <button type="button" class="autosim-policy-btn ${this.autoLaundryPolicy === 'none' ? 'is-active' : ''}" data-laundry-policy="none">
+                <strong>🔥 No Laundry (Hard Mode)</strong>
+                <span class="tiny-text muted-text">Zero washes for all 24 days</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary autosim-run-cta" id="autosim-start-btn" ${packed.length === 0 ? 'disabled' : ''}>
+            ▶ Run 24-Day Auto-Simulation
+          </button>
+        </aside>
+      </div>
+    `;
+  }
+
+  private renderAutoSimRunning(report: AutoSimReport): string {
+    const step = report.steps[Math.min(this.autoSimPlayIndex, report.steps.length - 1)];
+    const pct = Math.round(((step.dayIndex + 1) / report.totalDays) * 100);
+    const animItemId = step.daytimeItems[step.daytimeItems.length - 1]?.id ?? null;
+
+    const pickedDayHtml = step.daytimeItems
+      .map(
+        (item) => `
+          <div class="autosim-picked-chip">
+            ${renderGarmentIcon(item)}
+            <span>${escapeHtml(item.name)}</span>
+          </div>
+        `
+      )
+      .join('');
+
+    const pickedSleepHtml = step.sleepItems
+      .map(
+        (item) => `
+          <div class="autosim-picked-chip is-sleep">
+            ${renderGarmentIcon(item)}
+            <span>${escapeHtml(item.name)}</span>
+          </div>
+        `
+      )
+      .join('');
+
+    return `
+      <div class="autosim-playback-grid">
+        <section class="autosim-stage-panel ${step.failed ? 'is-failed-stage' : step.washToday ? 'is-wash-day' : ''}">
+          <div class="autosim-progress-bar">
+            <div class="autosim-progress-fill ${step.failed ? 'is-fail' : ''}" style="width: ${pct}%"></div>
+          </div>
+
+          <div class="autosim-day-banner">
+            <span class="mono-text level-badge">Day ${step.day.dayNumber}/${report.totalDays}</span>
+            <strong>${escapeHtml(formatDateShort(step.day.date))} · ${escapeHtml(step.locationName)}</strong>
+            <span class="temp-band-pill band-${step.bandId}">${step.bandIcon} ${step.bandLabel}</span>
+            ${step.washToday ? '<span class="meta-pill pill-laundry">🧺 WASH TONIGHT</span>' : ''}
+          </div>
+
+          <div class="autosim-doll-wrap">
+            ${renderCharacterDoll(step.daytimeItems, 'daytime', step.bandId, step.mood, animItemId)}
+          </div>
+
+          ${
+            step.failed
+              ? `<div class="autosim-fail-banner">
+                  <strong>❌ OUT OF CLOTHES — FAILED!</strong>
+                  <span>${escapeHtml(step.failureReason ?? 'Missing required garment.')}</span>
+                </div>`
+              : ''
+          }
+        </section>
+
+        <aside class="autosim-feed-panel">
+          <div class="autosim-controls-bar">
+            <button type="button" class="btn btn-step btn-xs" id="autosim-back-setup">← Rules</button>
+            ${
+              !step.failed
+                ? `<button type="button" class="btn btn-primary btn-xs" id="autosim-toggle-pause">${this.autoSimPaused ? '▶ Resume' : '⏸ Pause'}</button>`
+                : ''
+            }
+            <div class="autosim-speed-group">
+              <button type="button" class="filter-chip ${this.autoSimSpeedMs === 900 ? 'is-active' : ''}" data-sim-speed="900">1x</button>
+              <button type="button" class="filter-chip ${this.autoSimSpeedMs === 450 ? 'is-active' : ''}" data-sim-speed="450">2x</button>
+              <button type="button" class="filter-chip ${this.autoSimSpeedMs === 180 ? 'is-active' : ''}" data-sim-speed="180">4x</button>
+            </div>
+            <button type="button" class="btn btn-primary btn-xs" id="autosim-skip-report">
+              ${step.failed ? '📊 Report Card' : '⏭ Skip to Report'}
+            </button>
+          </div>
+
+          <div class="autosim-picked-section">
+            <h3>☀️ Auto-Picked Daytime Outfit</h3>
+            <div class="autosim-picked-grid">
+              ${pickedDayHtml || '<span class="tiny-text muted-text">No clothes equipped</span>'}
+            </div>
+          </div>
+
+          ${
+            step.sleepItems.length > 0
+              ? `<div class="autosim-picked-section">
+                  <h3>🌙 Sleepwear</h3>
+                  <div class="autosim-picked-grid">${pickedSleepHtml}</div>
+                </div>`
+              : ''
+          }
+
+          ${
+            step.notes.length > 0
+              ? `<div class="autosim-notes-list">
+                  ${step.notes.map((n) => `<div class="tiny-text">${escapeHtml(n)}</div>`).join('')}
+                </div>`
+              : ''
+          }
+
+          ${
+            step.failed
+              ? `<div class="autosim-fail-actions">
+                  <button type="button" class="btn btn-primary btn-xs" id="autosim-fail-edit-bag">🧳 Pack More Clothes</button>
+                  <button type="button" class="btn btn-step btn-xs" id="autosim-fail-edit-rules">🔧 Adjust Comfort Rules</button>
+                </div>`
+              : ''
+          }
+        </aside>
+      </div>
+    `;
+  }
+
+  private renderAutoSimReport(report: AutoSimReport): string {
+    const fillPct = Math.min(100, Math.round((report.volumePoints / 140) * 100));
+
+    const unusedHtml =
+      report.unusedItems.length > 0
+        ? report.unusedItems
+            .map(
+              (item) => `
+                <div class="autosim-picked-chip is-unused">
+                  ${renderGarmentIcon(item)}
+                  <span>${escapeHtml(item.name)}</span>
+                </div>
+              `
+            )
+            .join('')
+        : '<div class="autosim-zero-waste">🎉 Zero unused clothes! Every single item in your suitcase pulled its weight.</div>';
+
+    const mvpHtml = report.usedItems
+      .slice(0, 8)
+      .map(
+        ({ item, wears }) => `
+          <div class="autosim-mvp-row">
+            <div class="autosim-mvp-left">
+              ${renderGarmentIcon(item)}
+              <span>${escapeHtml(item.name)}</span>
+            </div>
+            <span class="mono-text tiny-text"><strong>${wears}x</strong></span>
+          </div>
+        `
+      )
+      .join('');
+
+    return `
+      <div class="autosim-report-wrap">
+        <div class="autosim-report-hero ${report.passed ? 'is-pass' : 'is-fail'}">
+          <div class="autosim-grade-stamp grade-${report.grade.toLowerCase()}">${report.grade}</div>
+          <div class="autosim-hero-copy">
+            <h2>${report.passed ? `✅ Survived All ${report.totalDays} Days!` : `❌ Failed on Day ${report.failedStep?.day.dayNumber} of ${report.totalDays}`}</h2>
+            <p>${escapeHtml(report.gradeSummary)}</p>
+          </div>
+          <div class="autosim-hero-actions">
+            <button type="button" class="btn btn-primary btn-xs" id="autosim-rerun-btn">🔄 Watch Again</button>
+            <button type="button" class="btn btn-step btn-xs" id="autosim-back-setup">🔧 Rules</button>
+            <button type="button" class="btn btn-step btn-xs" id="autosim-edit-bag-btn">🧳 Edit Bag</button>
+          </div>
+        </div>
+
+        <div class="autosim-report-grid">
+          <section class="autosim-report-card">
+            <h3>🧳 Luggage Size Report</h3>
+            <div class="luggage-tier-banner tier-${report.luggageTier.id}">
+              <span class="luggage-tier-icon">${report.luggageTier.icon}</span>
+              <div>
+                <strong>${escapeHtml(report.luggageTier.label)}</strong>
+                <div class="tiny-text muted-text">${report.totalPacked} items packed · ${report.volumePoints} volume pts · ${report.washDaysUsed} wash ${report.washDaysUsed === 1 ? 'day' : 'days'}</div>
+              </div>
+            </div>
+            <div class="warmth-bar-track">
+              <div class="warmth-bar-fill ${report.luggageTier.id === 'oversized' || report.luggageTier.id === 'checked_lg' ? 'is-warn' : 'is-good'}" style="width: ${fillPct}%"></div>
+            </div>
+            <p class="tiny-text muted-text">${escapeHtml(report.luggageTier.summary)}</p>
+
+            <h3 style="margin-top: 0.45rem;">🏆 Most-Worn MVPs</h3>
+            <div class="autosim-mvp-list">
+              ${mvpHtml || '<span class="tiny-text muted-text">No items worn yet.</span>'}
+            </div>
+          </section>
+
+          <section class="autosim-report-card">
+            <div class="autosim-col-head">
+              <h3>📦 Extra / Unused Clothes (${report.unusedItems.length})</h3>
+              ${
+                report.unusedItems.length > 0
+                  ? `<button type="button" class="btn btn-primary btn-xs" id="autosim-unpack-unused-btn">🗑️ Unpack All Unused (${report.unusedItems.length})</button>`
+                  : ''
+              }
+            </div>
+            <p class="tiny-text muted-text">
+              ${
+                report.passed
+                  ? 'These packed items were never worn during the 24-day simulation — unpack them to shrink your suitcase!'
+                  : 'Items left untouched before the simulation failed.'
+              }
+            </p>
+            <div class="autosim-picked-grid">
+              ${unusedHtml}
+            </div>
+          </section>
+        </div>
+      </div>
+    `;
+  }
+
   private renderHistoryStage(sim: ReturnType<PackingSimulatorView['simulateTrip']>): string {
     const packed = this.packedItems();
 
@@ -1146,21 +1613,34 @@ export class PackingSimulatorView {
 
   private bindEvents(sim: ReturnType<PackingSimulatorView['simulateTrip']>): void {
     this.container.querySelector('#game-exit-btn')?.addEventListener('click', () => {
+      this.stopAutoSimTimer();
       this.onExitToTrip?.();
     });
     this.container.querySelector('#stage-pack-btn')?.addEventListener('click', () => {
+      this.stopAutoSimTimer();
       this.stage = 'pack';
       this.render();
     });
     this.container.querySelector('#stage-wizard-btn')?.addEventListener('click', () => {
+      this.stopAutoSimTimer();
       this.stage = 'wizard';
       this.render();
     });
+    this.container.querySelector('#stage-autosim-btn')?.addEventListener('click', () => {
+      this.stopAutoSimTimer();
+      this.stage = 'autosim';
+      if (this.autoSimPhase === 'running') {
+        this.autoSimPhase = 'setup';
+      }
+      this.render();
+    });
     this.container.querySelector('#stage-log-btn')?.addEventListener('click', () => {
+      this.stopAutoSimTimer();
       this.stage = 'log';
       this.render();
     });
     this.container.querySelector('#go-to-wizard-btn')?.addEventListener('click', () => {
+      this.stopAutoSimTimer();
       this.stage = 'wizard';
       this.render();
     });
@@ -1513,6 +1993,142 @@ export class PackingSimulatorView {
         this.stage = 'wizard';
         this.render();
       });
+    });
+
+    // Auto-Sim Mode Event Bindings
+    this.container.querySelectorAll<HTMLElement>('[data-rule-top]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [band, val] = btn.dataset.ruleTop!.split('|') as [TempBandId, ComfortTopPref];
+        this.comfortProfile[band].top = val;
+        this.saveAutoSimRules();
+        this.render();
+      });
+    });
+    this.container.querySelectorAll<HTMLElement>('[data-rule-bottom]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [band, val] = btn.dataset.ruleBottom!.split('|') as [TempBandId, ComfortBottomPref];
+        this.comfortProfile[band].bottom = val;
+        this.saveAutoSimRules();
+        this.render();
+      });
+    });
+    this.container.querySelectorAll<HTMLElement>('[data-rule-layer]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [band, layer] = btn.dataset.ruleLayer!.split('|') as [
+          TempBandId,
+          'fleece' | 'rain_jacket' | 'puffer'
+        ];
+        const list = this.comfortProfile[band].outerwear;
+        if (list.includes(layer)) {
+          this.comfortProfile[band].outerwear = list.filter((l) => l !== layer);
+        } else {
+          this.comfortProfile[band].outerwear = [...list, layer];
+        }
+        this.saveAutoSimRules();
+        this.render();
+      });
+    });
+    this.container.querySelectorAll<HTMLElement>('[data-rule-thermals]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const band = btn.dataset.ruleThermals as TempBandId;
+        this.comfortProfile[band].thermals = !this.comfortProfile[band].thermals;
+        this.saveAutoSimRules();
+        this.render();
+      });
+    });
+    this.container.querySelectorAll<HTMLElement>('[data-rule-foot]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [band, val] = btn.dataset.ruleFoot!.split('|') as [TempBandId, ComfortFootwearPref];
+        this.comfortProfile[band].footwear = val;
+        this.saveAutoSimRules();
+        this.render();
+      });
+    });
+    this.container.querySelectorAll<HTMLElement>('[data-rule-hat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [band, val] = btn.dataset.ruleHat!.split('|') as [TempBandId, ComfortHeadgearPref];
+        this.comfortProfile[band].headgear = val;
+        this.saveAutoSimRules();
+        this.render();
+      });
+    });
+    this.container.querySelectorAll<HTMLElement>('[data-laundry-policy]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.autoLaundryPolicy = btn.dataset.laundryPolicy as AutoLaundryPolicy;
+        this.saveAutoSimRules();
+        this.render();
+      });
+    });
+
+    this.container.querySelector('#autosim-reset-rules')?.addEventListener('click', () => {
+      this.comfortProfile = JSON.parse(JSON.stringify(DEFAULT_COMFORT_PROFILE));
+      this.autoLaundryPolicy = 'every_available';
+      this.saveAutoSimRules();
+      this.render();
+    });
+
+    this.container.querySelector('#autosim-start-btn')?.addEventListener('click', () => {
+      this.startAutoSim();
+    });
+    this.container.querySelector('#autosim-rerun-btn')?.addEventListener('click', () => {
+      this.startAutoSim();
+    });
+    this.container.querySelector('#autosim-back-setup')?.addEventListener('click', () => {
+      this.stopAutoSimTimer();
+      this.autoSimPhase = 'setup';
+      this.render();
+    });
+    this.container.querySelector('#autosim-fail-edit-rules')?.addEventListener('click', () => {
+      this.stopAutoSimTimer();
+      this.autoSimPhase = 'setup';
+      this.render();
+    });
+    const goEditBag = () => {
+      this.stopAutoSimTimer();
+      this.autoSimPhase = 'setup';
+      this.stage = 'pack';
+      this.render();
+    };
+    this.container.querySelector('#autosim-edit-bag-btn')?.addEventListener('click', goEditBag);
+    this.container.querySelector('#autosim-fail-edit-bag')?.addEventListener('click', goEditBag);
+
+    this.container.querySelector('#autosim-toggle-pause')?.addEventListener('click', () => {
+      this.autoSimPaused = !this.autoSimPaused;
+      if (this.autoSimPaused) {
+        this.stopAutoSimTimer();
+      } else {
+        this.scheduleAutoSimTick();
+      }
+      this.render();
+    });
+
+    this.container.querySelectorAll<HTMLElement>('[data-sim-speed]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.autoSimSpeedMs = Number(btn.dataset.simSpeed) || 900;
+        this.render();
+        if (!this.autoSimPaused) {
+          this.scheduleAutoSimTick();
+        }
+      });
+    });
+
+    this.container.querySelector('#autosim-skip-report')?.addEventListener('click', () => {
+      this.stopAutoSimTimer();
+      this.autoSimPhase = 'report';
+      this.render();
+    });
+
+    this.container.querySelector('#autosim-unpack-unused-btn')?.addEventListener('click', () => {
+      if (!this.autoSimReport) return;
+      const unusedIds = new Set(this.autoSimReport.unusedItems.map((i) => i.id));
+      this.state.items.forEach((item) => {
+        if (unusedIds.has(item.id)) {
+          item.packed = false;
+        }
+      });
+      this.saveState();
+      this.showToast(`🧳 Unpacked ${unusedIds.size} unused items! Re-running simulation...`);
+      this.startAutoSim();
     });
   }
 }
