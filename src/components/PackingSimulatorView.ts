@@ -66,6 +66,7 @@ export class PackingSimulatorView {
 
   private stage: 'pack' | 'wizard' = 'pack';
   private wizardDayIndex = 0;
+  private activeTargetSlot: 'daytime' | 'change' | 'sleep' = 'daytime';
   private categoryFilter: PackingCategory | 'all' = 'all';
   private logTab: 'days' | 'items' = 'days';
   private toastMessage: string | null = null;
@@ -693,8 +694,9 @@ export class PackingSimulatorView {
               : 'ward-clean';
 
         const catMeta = CATEGORY_LABELS.find((c) => c.id === item.category);
-        const quickSlot =
-          item.category === 'sleepwear' ? 'sleep' : 'daytime';
+        const targetSlot = this.activeTargetSlot;
+        const targetLabel =
+          targetSlot === 'daytime' ? 'Daytime' : targetSlot === 'change' ? '2nd Outfit' : 'Sleep';
 
         return `
           <div
@@ -714,10 +716,10 @@ export class PackingSimulatorView {
               ${
                 !isLockedDirty
                   ? `<button
-                      class="btn btn-ghost btn-xs"
-                      data-quick-add="${escapeHtml(day.date)}|${quickSlot}|${escapeHtml(item.id)}"
-                      title="Add to ${quickSlot === 'sleep' ? 'Sleepwear' : 'Daytime Outfit'}"
-                    >+ Wear</button>`
+                      class="btn btn-secondary btn-xs"
+                      data-quick-add="${escapeHtml(day.date)}|${targetSlot}|${escapeHtml(item.id)}"
+                      title="Tap to add to ${targetLabel}"
+                    >+ ${targetLabel}</button>`
                   : ''
               }
             </div>
@@ -731,7 +733,7 @@ export class PackingSimulatorView {
       slot: 'daytime' | 'change' | 'sleep'
     ) => {
       if (badges.length === 0) {
-        return `<div class="slot-drop-placeholder">Drag clothes here from your Suitcase</div>`;
+        return `<div class="slot-drop-placeholder">Drag clothes here (or tap a slot &amp; tap + buttons on mobile)</div>`;
       }
       return `
         <div class="wear-chip-list">
@@ -777,8 +779,14 @@ export class PackingSimulatorView {
           <div class="drop-col-head">
             <div>
               <h2>🧳 Suitcase Wardrobe</h2>
-              <p class="tiny-text muted-text">Drag onto Day ${day.dayNumber} slots (or click + Wear)</p>
+              <p class="tiny-text muted-text">Drag onto a slot — or pick a target below &amp; tap</p>
             </div>
+          </div>
+
+          <div class="mobile-slot-selector" role="group" aria-label="Tap-to-add target slot">
+            <button class="slot-target-btn ${this.activeTargetSlot === 'daytime' ? 'is-active' : ''}" data-select-target="daytime">☀️ Daytime</button>
+            <button class="slot-target-btn ${this.activeTargetSlot === 'change' ? 'is-active' : ''}" data-select-target="change">🔄 2nd Outfit</button>
+            <button class="slot-target-btn ${this.activeTargetSlot === 'sleep' ? 'is-active' : ''}" data-select-target="sleep">🌙 Sleep</button>
           </div>
 
           <div class="pack-cat-tabs compact">
@@ -817,7 +825,7 @@ export class PackingSimulatorView {
             }
 
             <div class="wizard-drop-slots">
-              <div class="outfit-drop-zone" data-outfit-drop="${escapeHtml(day.date)}|daytime">
+              <div class="outfit-drop-zone ${this.activeTargetSlot === 'daytime' ? 'is-target-active' : ''}" data-outfit-drop="${escapeHtml(day.date)}|daytime" data-select-target="daytime">
                 <div class="outfit-slot-head">
                   <span>☀️ Daytime Outfit</span>
                   <span class="tiny-text muted-text">${simDay.daytime.length} items</span>
@@ -825,7 +833,7 @@ export class PackingSimulatorView {
                 ${renderSlotChips(simDay.daytime, 'daytime')}
               </div>
 
-              <div class="outfit-drop-zone ${plan.changeReason ? 'is-change-recommended' : ''}" data-outfit-drop="${escapeHtml(day.date)}|change">
+              <div class="outfit-drop-zone ${plan.changeReason ? 'is-change-recommended' : ''} ${this.activeTargetSlot === 'change' ? 'is-target-active' : ''}" data-outfit-drop="${escapeHtml(day.date)}|change" data-select-target="change">
                 <div class="outfit-slot-head">
                   <span>🔄 2nd Outfit / Change (Swim / Evening)</span>
                   <span class="tiny-text muted-text">${simDay.change.length} items</span>
@@ -834,7 +842,7 @@ export class PackingSimulatorView {
                 ${renderSlotChips(simDay.change, 'change')}
               </div>
 
-              <div class="outfit-drop-zone" data-outfit-drop="${escapeHtml(day.date)}|sleep">
+              <div class="outfit-drop-zone ${this.activeTargetSlot === 'sleep' ? 'is-target-active' : ''}" data-outfit-drop="${escapeHtml(day.date)}|sleep" data-select-target="sleep">
                 <div class="outfit-slot-head">
                   <span>🌙 Sleepwear</span>
                   <span class="tiny-text muted-text">${simDay.sleep.length} items</span>
@@ -1077,7 +1085,19 @@ export class PackingSimulatorView {
       });
     });
 
-    // Drag start on any clothing card
+    // Select active tap-to-add target slot (Daytime / 2nd Outfit / Sleep)
+    this.container.querySelectorAll<HTMLElement>('[data-select-target]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('button[data-remove-wear]')) return;
+        const nextSlot = el.dataset.selectTarget as 'daytime' | 'change' | 'sleep';
+        if (nextSlot && nextSlot !== this.activeTargetSlot) {
+          this.activeTargetSlot = nextSlot;
+          this.render();
+        }
+      });
+    });
+
+    // Drag start on any clothing card (desktop HTML5 drag + mobile touch drag)
     this.container.querySelectorAll<HTMLElement>('[data-drag-item]').forEach((card) => {
       card.addEventListener('dragstart', (e) => {
         e.dataTransfer?.setData('text/plain', card.dataset.dragItem || '');
@@ -1086,6 +1106,106 @@ export class PackingSimulatorView {
       card.addEventListener('dragend', () => {
         card.classList.remove('is-dragging');
       });
+
+      // Touch drag-and-drop (press & hold 200ms then drag onto any drop zone)
+      let touchTimer: number | null = null;
+      let ghost: HTMLElement | null = null;
+      let dragging = false;
+      let lastHoveredZone: HTMLElement | null = null;
+      const itemId = card.dataset.dragItem || '';
+
+      const cleanupTouch = () => {
+        if (touchTimer !== null) {
+          window.clearTimeout(touchTimer);
+          touchTimer = null;
+        }
+        if (ghost) {
+          ghost.remove();
+          ghost = null;
+        }
+        if (lastHoveredZone) {
+          lastHoveredZone.classList.remove('is-drag-over');
+          lastHoveredZone = null;
+        }
+        card.classList.remove('is-dragging');
+        dragging = false;
+      };
+
+      card.addEventListener(
+        'touchstart',
+        (e) => {
+          if (card.getAttribute('draggable') === 'false') return;
+          if ((e.target as HTMLElement).closest('button, input')) return;
+          const touch = e.touches[0];
+          if (!touch) return;
+          const item = this.state.items.find((i) => i.id === itemId);
+          if (!item) return;
+
+          touchTimer = window.setTimeout(() => {
+            dragging = true;
+            card.classList.add('is-dragging');
+            ghost = document.createElement('div');
+            ghost.className = 'touch-drag-ghost';
+            ghost.textContent = item.name;
+            ghost.style.left = `${touch.clientX}px`;
+            ghost.style.top = `${touch.clientY}px`;
+            document.body.appendChild(ghost);
+          }, 220);
+        },
+        { passive: true }
+      );
+
+      card.addEventListener(
+        'touchmove',
+        (e) => {
+          const touch = e.touches[0];
+          if (!touch) return;
+          if (!dragging) {
+            // User is scrolling normally — cancel drag timer
+            if (touchTimer !== null) {
+              window.clearTimeout(touchTimer);
+              touchTimer = null;
+            }
+            return;
+          }
+          e.preventDefault();
+          if (ghost) {
+            ghost.style.left = `${touch.clientX}px`;
+            ghost.style.top = `${touch.clientY}px`;
+          }
+          const elUnder = document.elementFromPoint(touch.clientX, touch.clientY) as HTMLElement | null;
+          const zone = elUnder?.closest<HTMLElement>('[data-outfit-drop], [data-drop-zone]') ?? null;
+          if (lastHoveredZone && lastHoveredZone !== zone) {
+            lastHoveredZone.classList.remove('is-drag-over');
+          }
+          if (zone) zone.classList.add('is-drag-over');
+          lastHoveredZone = zone;
+        },
+        { passive: false }
+      );
+
+      card.addEventListener('touchend', () => {
+        if (dragging && lastHoveredZone && itemId) {
+          const outfitDrop = lastHoveredZone.dataset.outfitDrop;
+          const packDrop = lastHoveredZone.dataset.dropZone;
+          cleanupTouch();
+          if (outfitDrop) {
+            const [date, slot] = outfitDrop.split('|') as [string, 'daytime' | 'change' | 'sleep'];
+            this.tryAssignToSlot(date, slot, itemId, sim);
+          } else if (packDrop) {
+            const item = this.state.items.find((i) => i.id === itemId);
+            if (item) {
+              item.packed = packDrop === 'suitcase';
+              this.saveState();
+              this.render();
+            }
+          }
+          return;
+        }
+        cleanupTouch();
+      });
+
+      card.addEventListener('touchcancel', cleanupTouch);
     });
 
     // Stage 1 drop zones (closet <-> suitcase)
